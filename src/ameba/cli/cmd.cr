@@ -36,7 +36,8 @@ module Ameba::CLI
     # Some issues are left.
     Issues = 1
 
-    # The run was aborted, or a rule or a correction raised an exception.
+    # The run was aborted, a rule or a correction raised an exception,
+    # or corrections got stuck in a loop.
     Aborted = 255
   end
 
