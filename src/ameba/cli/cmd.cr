@@ -37,7 +37,7 @@ module Ameba::CLI
     Issues = 1
 
     # The run was aborted, a rule or a correction raised an exception,
-    # or corrections got stuck in a loop.
+    # corrections got stuck in a loop, or a file couldn't be read or written.
     Aborted = 255
   end
 
