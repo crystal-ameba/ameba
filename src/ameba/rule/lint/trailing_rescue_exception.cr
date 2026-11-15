@@ -48,41 +48,36 @@ module Ameba::Rule::Lint
                     (rescue_node = node.rescues.try(&.first?)) &&
                     (rescue_body = rescue_node.body).is_a?(Crystal::Path)
 
-      # https://github.com/crystal-lang/crystal/pull/17365
-      {% if compare_versions(Crystal::VERSION, "1.22.0") >= 0 %}
-        issue_for(rescue_body, MSG, prefer_name_location: true) do |corrector|
-          next unless node_source = node_source(node.body, source.lines)
+      issue_for(rescue_body, MSG, prefer_name_location: true) do |corrector|
+        next unless node_source = node_source(node.body, source.lines)
 
-          # https://github.com/crystal-lang/crystal/pull/17426
-          replacement =
-            if ensure_node = node.ensure
-              ensure_node_source = node_source(ensure_node, source.lines)
+        # https://github.com/crystal-lang/crystal/pull/17426
+        replacement =
+          if ensure_node = node.ensure
+            ensure_node_source = node_source(ensure_node, source.lines)
 
-              <<-CRYSTAL
-                begin
-                  #{node_source}
-                rescue #{rescue_body}
-                  nil
-                ensure
-                  #{ensure_node_source}
-                end
-                CRYSTAL
-            else
-              <<-CRYSTAL
-                begin
-                  #{node_source}
-                rescue #{rescue_body}
-                  nil
-                end
-                CRYSTAL
-            end
+            <<-CRYSTAL
+              begin
+                #{node_source}
+              rescue #{rescue_body}
+                nil
+              ensure
+                #{ensure_node_source}
+              end
+              CRYSTAL
+          else
+            <<-CRYSTAL
+              begin
+                #{node_source}
+              rescue #{rescue_body}
+                nil
+              end
+              CRYSTAL
+          end
 
-          corrector.replace node,
-            indent_replacement(replacement, node, source.lines)
-        end
-      {% else %}
-        issue_for(rescue_body, MSG, prefer_name_location: true)
-      {% end %}
+        corrector.replace node,
+          indent_replacement(replacement, node, source.lines)
+      end
     end
 
     private def indent_replacement(str, node, source_lines)

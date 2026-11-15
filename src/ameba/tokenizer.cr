@@ -86,13 +86,7 @@ module Ameba
 
     private def run_array_state(lexer, token, &block : Crystal::Token -> _)
       loop do
-        token = if lexer.responds_to?(:next_string_array_token)
-                  # Branch targeting Crystal < 1.21
-                  # TODO: Remove when Crystal < 1.21 is no longer supported
-                  lexer.next_string_array_token
-                else
-                  lexer.next_string_token(token.delimiter_state)
-                end
+        token = lexer.next_string_token(token.delimiter_state)
         token = token.dup
 
         block.call(token) unless token.type.space?
