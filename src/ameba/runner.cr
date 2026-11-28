@@ -30,9 +30,10 @@ module Ameba
     # Keeps the crashes found on a source across the inspection passes,
     # as the corrections might remove their cause.
     private class CrashLog
-      # The crashes of each rule and original message, from a single pass.
-      # See `#keep`.
-      @crashes = {} of {String, String} => Array(Issue)
+      # The crashes found among the issues, of the corrections and of a file
+      # which couldn't be read, by rule and original message, each group from
+      # a single pass. See `#keep`.
+      @issue_crashes = {} of {String, String} => Array(Issue)
 
       # The crashes of the first pass, the only ones located in the original code.
       @first_pass_crashes : Hash({String, String}, Array(Issue))?
@@ -71,8 +72,8 @@ module Ameba
         @first_pass_crashes ||= crashes
 
         crashes.each do |key, same_crashes|
-          if same_crashes.size >= (@crashes[key]?.try(&.size) || 0)
-            @crashes[key] = same_crashes
+          if same_crashes.size >= (@issue_crashes[key]?.try(&.size) || 0)
+            @issue_crashes[key] = same_crashes
           end
         end
       end
@@ -80,14 +81,14 @@ module Ameba
       # Forgets the crashes found after the first pass, as the source went back
       # to the original code, which their locations might not be within.
       def revert : Nil
-        @crashes = @first_pass_crashes.try(&.dup) || @crashes.class.new
+        @issue_crashes = @first_pass_crashes.try(&.dup) || @issue_crashes.class.new
       end
 
       # Replaces the crashes among the issues of the *source* with all the ones kept.
       def report(source) : Nil
         keep(source.issues)
 
-        crashes = @crashes.values.flatten
+        crashes = @issue_crashes.values.flatten
 
         # Once the source went back to the original code, the issues of the crashed
         # corrections are found there again, still with the means of correcting them
