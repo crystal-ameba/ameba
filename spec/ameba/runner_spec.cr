@@ -844,6 +844,16 @@ module Ameba
         issue.message.should contain unwritable_path.basename
       end
 
+      it "reports a crashed correction only once" do
+        rule = RaisingCorrectionRule.new.tap(&.enabled = true)
+        rule.raise_for = "bar"
+        source = Source.new("#{code}bar\n", unwritable_path)
+
+        Runner.new(rules + [rule] of Rule::Base, [source], formatter, default_severity, autocorrect: true).run
+
+        source.issues.select(&.rule.== rule).map(&.outcome).should eq [Issue::Outcome::Crashed]
+      end
+
       it "reports it under `Lint/Syntax`, like failing to read the file" do
         source = Source.new(code, unwritable_path)
 
@@ -988,6 +998,16 @@ module Ameba
 
         crashed = source.issues.select { |issue| issue.crashed? && issue.rule == rule }
         crashed.map(&.location.try(&.line_number)).should eq [1]
+      end
+
+      it "reports a crashed correction only once" do
+        rule = RaisingCorrectionRule.new.tap(&.enabled = true)
+        rule.raise_for = "B"
+        source = Source.new("B = 1\nclass A; end\n", "source.cr")
+
+        Runner.new(rules + [rule] of Rule::Base, [source], formatter, default_severity, autocorrect: true).run
+
+        source.issues.select(&.rule.== rule).map(&.outcome).should eq [Issue::Outcome::Crashed]
       end
 
       it "drops corrections made before getting stuck, along with their issues" do

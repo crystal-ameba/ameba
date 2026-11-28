@@ -87,11 +87,19 @@ module Ameba
       def report(source) : Nil
         keep(source.issues)
 
-        source.issues.reject!(&.crashed?)
+        crashes = @crashes.values.flatten
 
-        @crashes.each_value do |same_crashes|
-          source.issues.concat(same_crashes)
+        # Once the source went back to the original code, the issues of the crashed
+        # corrections are found there again, still with the means of correcting them
+        crashed_issues = crashes.to_set do |crash|
+          issue_key(crash, crash.original_message)
         end
+
+        source.issues.reject! do |issue|
+          next true if issue.crashed?
+          issue.outcome.pending? && issue_key(issue, issue.message).in?(crashed_issues)
+        end
+        source.issues.concat(crashes)
 
         @rule_crashes.each do |rule, message|
           source.add_crash_issue(rule, message)
@@ -100,6 +108,17 @@ module Ameba
         @failures.each do |rule, message|
           source.add_crash_issue(rule, message)
         end
+      end
+
+      private def issue_key(issue, message)
+        location = issue.location
+
+        {
+          issue.rule.name,
+          location.try(&.line_number),
+          location.try(&.column_number),
+          message,
+        }
       end
     end
 
