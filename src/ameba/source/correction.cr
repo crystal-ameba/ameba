@@ -50,7 +50,7 @@ class Ameba::Source
     end
 
     private def all_indexes
-      Array.new(issues.size, &.itself)
+      (0...issues.size).to_a
     end
 
     # Returns the code with corrections of the issues at the given *candidates*
