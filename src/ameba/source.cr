@@ -127,9 +127,12 @@ module Ameba
         .parse
     end
 
+    # Returns the AST of the given *code*, or `nil` if it can't be parsed. That
+    # includes the parser raising an unexpected exception, as the code can't be
+    # told to be parsable then.
     protected def parse?(code) : Crystal::ASTNode?
       parse(code)
-    rescue Crystal::SyntaxException | InvalidByteSequenceError
+    rescue
       nil
     end
 

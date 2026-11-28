@@ -186,6 +186,20 @@ module Ameba
         issue.message.should contain "IndexError"
       end
 
+      it "drops a correction for which the parser raises" do
+        source = ParserCrashingSource.new("foo\n")
+        source.add_issue(DummyRule.new, {1, 1}, {1, 3}, "crash") do |corrector|
+          corrector.replace({1, 1}, {1, 3}, ParserCrashingSource::MARKER)
+        end
+
+        source.correct_safely!.should be_nil
+        source.code.should eq "foo\n"
+
+        issue = source.issues.first
+        issue.correctable?.should be_false
+        issue.message.should contain "not corrected"
+      end
+
       it "marks only the issues whose corrections raised as crashed" do
         source = Source.new("foo\nbar\n")
         RaisingCorrectionRule.new.catch(source)
