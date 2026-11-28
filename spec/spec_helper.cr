@@ -248,6 +248,17 @@ module Ameba
     end
   end
 
+  # A source whose parser raises an unexpected exception
+  # for the code including `MARKER`.
+  class ParserCrashingSource < Source
+    MARKER = "parser" + "_crash"
+
+    private def parse(code) : Crystal::ASTNode
+      raise IndexError.new("Parser went wrong") if code.includes?(MARKER)
+      super
+    end
+  end
+
   # A rule whose correction raises for each line including `foo`.
   class RaisingCorrectionRule < Rule::Base
     # Makes it raise for the lines including the given string instead.

@@ -259,6 +259,20 @@ module Ameba
           end
         end
 
+        it "reports the parser raising under the syntax rule, skipping the other rules" do
+          rules = [Rule::Lint::NotNilAfterNoBang.new] of Rule::Base
+          source = ParserCrashingSource.new("#{ParserCrashingSource::MARKER}.not_nil!\n", "source.cr")
+          other = Source.new("foo.match(/x/).not_nil!\n", "other.cr")
+
+          runner = Runner.new(rules, [source, other], formatter, default_severity).run
+
+          runner.crashed?.should be_true
+          source.issues.map { |issue| {issue.rule.name, issue.crashed?} }
+            .should eq [{Rule::Lint::Syntax.rule_name, true}]
+          source.issues.first.message.should contain "Parser went wrong (IndexError)"
+          other.issues.map(&.rule.name).should eq [Rule::Lint::NotNilAfterNoBang.rule_name]
+        end
+
         it "still reports other unneeded directives" do
           rule = RaiseRule.new
           rule.should_raise = true

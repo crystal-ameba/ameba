@@ -371,11 +371,12 @@ module Ameba
       "Infinite loop in #{source.path} caused by #{root_cause}"
     end
 
-    # Inspects the source, returning `false` if it has syntax errors,
-    # in which case there's nothing to inspect or correct. The exceptions
-    # raised by the rules are added to *crashes*.
+    # Inspects the source, returning `false` if it has syntax errors, or the
+    # parser raised, in which case there's nothing to inspect or correct.
+    # The exceptions raised by the rules are added to *crashes*.
     private def inspect_source(source, crashes) : Bool
-      @syntax_rule.test(source)
+      # The other rules would only raise the same, once they get to the AST
+      return false if report_exception(crashes, @syntax_rule) { @syntax_rule.test(source) }
       return false unless source.valid?
 
       excluded_rules = Set(String).new
