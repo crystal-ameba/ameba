@@ -38,6 +38,9 @@ module Ameba
       # The crashes of the first pass, the only ones located in the original code.
       @first_pass_crashes : Hash({String, String}, Array(Issue))?
 
+      # Whether the source went back to the original code. See `#revert`.
+      @reverted = false
+
       # The latest crash of each rule. A rule raises at most once per pass,
       # but the message might differ between the passes.
       @rule_crashes = {} of Rule::Base => String
@@ -82,6 +85,7 @@ module Ameba
       # to the original code, which their locations might not be within.
       def revert : Nil
         @issue_crashes = @first_pass_crashes || @issue_crashes.class.new
+        @reverted = true
       end
 
       # Replaces the crashes among the issues of the *source* with all the ones kept.
@@ -90,16 +94,8 @@ module Ameba
 
         crashes = @issue_crashes.values.flatten
 
-        # Once the source went back to the original code, the issues of the crashed
-        # corrections are found there again, still with the means of correcting them
-        crashed_issues = crashes.to_set do |crash|
-          issue_key(crash, crash.original_message)
-        end
-
-        source.issues.reject! do |issue|
-          next true if issue.crashed?
-          issue.outcome.pending? && issue_key(issue, issue.message).in?(crashed_issues)
-        end
+        source.issues.reject!(&.crashed?)
+        drop_reinspected_issues(source, crashes) if @reverted
         source.issues.concat(crashes)
 
         @rule_crashes.each do |rule, message|
@@ -108,6 +104,21 @@ module Ameba
 
         @failures.each do |rule, message|
           source.add_crash_issue(rule, message)
+        end
+      end
+
+      # Drops the issues of the *crashes*, found again in the original code once
+      # the source went back to it, still with the means of correcting them.
+      #
+      # Both are located in the original code, so they're matched by rule,
+      # location, and the original message of the crash.
+      private def drop_reinspected_issues(source, crashes) : Nil
+        crashed_issues = crashes.to_set do |crash|
+          issue_key(crash, crash.original_message)
+        end
+
+        source.issues.reject! do |issue|
+          issue_key(issue, issue.message).in?(crashed_issues)
         end
       end
 
