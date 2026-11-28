@@ -81,7 +81,7 @@ module Ameba
       # Forgets the crashes found after the first pass, as the source went back
       # to the original code, which their locations might not be within.
       def revert : Nil
-        @issue_crashes = @first_pass_crashes.try(&.dup) || @issue_crashes.class.new
+        @issue_crashes = @first_pass_crashes || @issue_crashes.class.new
       end
 
       # Replaces the crashes among the issues of the *source* with all the ones kept.
