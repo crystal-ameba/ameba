@@ -150,6 +150,10 @@ module Ameba
       it "returns false for invalid UTF-8" do
         Source.new("a = 1 \xFF").parsable?.should be_false
       end
+
+      it "returns false if the parser raises" do
+        ParserCrashingSource.new(ParserCrashingSource::MARKER).parsable?.should be_false
+      end
     end
 
     describe "#revert_to" do

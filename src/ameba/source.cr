@@ -60,11 +60,12 @@ module Ameba
       issues.clear
     end
 
-    # Returns `true` if `code` has no syntax errors, nor invalid UTF-8.
+    # Returns `true` if `code` has no syntax errors, nor invalid UTF-8,
+    # and the parser doesn't raise an unexpected exception. See `#parse?`.
     def parsable? : Bool
       ast
       true
-    rescue Crystal::SyntaxException | InvalidByteSequenceError
+    rescue
       false
     end
 
