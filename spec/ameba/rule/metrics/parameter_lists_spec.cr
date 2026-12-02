@@ -1,0 +1,117 @@
+require "../../../spec_helper"
+
+module Ameba::Rule::Metrics
+  describe ParameterLists do
+    subject = ParameterLists.new
+
+    it "passes for methods with no parameters" do
+      expect_no_issues subject, <<-CRYSTAL
+        def foo
+        end
+        CRYSTAL
+    end
+
+    it "passes for methods with the maximum number of parameters" do
+      expect_no_issues subject, <<-CRYSTAL
+        def foo(a, b, c, d)
+        end
+        CRYSTAL
+    end
+
+    it "reports an issue for methods exceeding the maximum number of parameters" do
+      expect_issue subject, <<-CRYSTAL
+        def foo(a, b, c, d, e)
+        # ^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [5/4]
+        end
+
+        def bar(a, b, c, d, e, f)
+        # ^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [6/4]
+        end
+
+        def baz(a, b, c, d, e, f, g)
+        # ^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [7/4]
+        end
+        CRYSTAL
+    end
+
+    it "passes for methods with the maximum number of optional parameters" do
+      expect_no_issues subject, <<-CRYSTAL
+        def foo(a = "bar", b = 5, c = nil, d = nil)
+        end
+        CRYSTAL
+    end
+
+    it "reports an issue for methods exceeding the maximum number of optional parameters" do
+      rule = subject.class.new
+      rule.max_optional_parameters = 2
+
+      expect_issue rule, <<-CRYSTAL
+        def foo(a = 1, b = 2, c = nil)
+        # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Optional parameter count too high [3/2]
+        end
+        CRYSTAL
+    end
+
+    it "doesn't report an issue when only required parameters exceed the optional parameter threshold" do
+      rule = subject.class.new
+      rule.max_optional_parameters = 2
+
+      expect_no_issues rule, <<-CRYSTAL
+        def foo(a, b, c, d)
+        end
+        CRYSTAL
+    end
+
+    it "passes for methods with required and optional parameters within both limits" do
+      rule = subject.class.new
+      rule.max_parameters = 4
+      rule.max_optional_parameters = 2
+
+      expect_no_issues rule, <<-CRYSTAL
+        def foo(a, b, c = 1, d = 2)
+        end
+        CRYSTAL
+    end
+
+    it "reports both issues when both parameter limits are exceeded" do
+      rule = subject.class.new
+      rule.max_parameters = 3
+      rule.max_optional_parameters = 1
+
+      expect_issue rule, <<-CRYSTAL
+        def foo(a, b = 1, c = 2, d = 3)
+        # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [4/3]
+        # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Optional parameter count too high [3/1]
+        end
+        CRYSTAL
+    end
+
+    it "reports an issue for a decreased parameter threshold" do
+      rule = subject.class.new
+      rule.max_parameters = 2
+
+      expect_issue rule, <<-CRYSTAL
+        def hello(a, b, c)
+        # ^^^^^^^^^^^^^^^^ error: Parameter count too high [3/2]
+        end
+        CRYSTAL
+    end
+
+    it "doesn't report an issue for an increased parameter threshold" do
+      rule = subject.class.new
+      rule.max_parameters = 100
+
+      expect_no_issues rule, <<-CRYSTAL
+        def foo(a, b, c, d, e, f, g, h, i, j, k, l)
+        end
+        CRYSTAL
+    end
+
+    it "passes for named and block parameters" do
+      expect_no_issues subject, <<-CRYSTAL
+        def foo(*, a, &)
+        end
+        CRYSTAL
+    end
+  end
+end
