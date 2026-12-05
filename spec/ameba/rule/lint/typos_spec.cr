@@ -31,5 +31,22 @@ module Ameba::Rule::Lint
         end
         CRYSTAL
     end
+
+    it "reports and corrects typos on and after a line with multibyte characters" do
+      check_typos_bin!
+
+      source = expect_issue subject, <<-CRYSTAL
+        # café arugments naïve otput
+             # ^^^^^^^^^ error: Typo found: `arugments` -> `arguments`
+                             # ^^^^^ error: Typo found: `otput` -> `output`
+        # tpos
+        # ^^^^ error: Typo found: `tpos` -> `typos`
+        CRYSTAL
+
+      expect_correction source, <<-CRYSTAL
+        # café arguments naïve output
+        # typos
+        CRYSTAL
+    end
   end
 end
