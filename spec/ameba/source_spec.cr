@@ -201,6 +201,39 @@ module Ameba
         source.issues.map(&.correctable?).should eq [false, false]
       end
 
+      it "renames the source" do
+        path = Path["foo", "spec", "bar.cr"]
+        source = Source.new("a = 1\n", path, Path["spec", "bar.cr"])
+        source.fullpath.should eq path.expand
+        source.add_issue(DummyRule.new, {1, 1}, "rename", &.rename("bar_spec.cr"))
+
+        source.correct_safely!.should eq source.issues
+        source.path.should eq Path["foo", "spec", "bar_spec.cr"]
+        source.project_path.should eq Path["spec", "bar_spec.cr"]
+        source.fullpath.should eq Path["foo", "spec", "bar_spec.cr"].expand
+        source.code.should eq "a = 1\n"
+      end
+
+      it "parses the renamed source under its new path" do
+        source = Source.new("a = 1  \n", "spec/bar.cr")
+        source.add_issue(DummyRule.new, {1, 1}, "rename", &.rename("bar_spec.cr"))
+        Rule::Layout::TrailingWhitespace.new.catch(source)
+
+        source.correct_safely!.should eq source.issues
+        source.code.should eq "a = 1\n"
+        source.ast.location.try(&.filename).should eq "spec/bar_spec.cr"
+      end
+
+      it "renames the source when another correction breaks the syntax" do
+        source = Source.new("bar\n", "spec/bar.cr")
+        BreakingCorrectionRule.new.catch(source)
+        source.add_issue(DummyRule.new, {1, 1}, "rename", &.rename("bar_spec.cr"))
+
+        source.correct_safely!.try(&.map(&.message)).should eq ["rename"]
+        source.path.should eq Path["spec", "bar_spec.cr"]
+        source.code.should eq "bar\n"
+      end
+
       it "doesn't annotate issues without a correction" do
         source = Source.new("x = 1\n2\n")
         IncompatibleCorrectionsRule.new.catch(source)
@@ -262,6 +295,23 @@ module Ameba
 
         source.correct!.try(&.map(&.message)).should eq ["fix"]
         source.code.should eq "aXdef\n"
+      end
+
+      it "reports issues as corrected if their corrections rename the source" do
+        source = Source.new("abcdef\n", "spec/foo.cr")
+        source.add_issue(DummyRule.new, {1, 1}, "rename", &.rename("foo_spec.cr"))
+
+        source.correct!.should eq source.issues
+        source.path.should eq Path["spec", "foo_spec.cr"]
+        source.code.should eq "abcdef\n"
+      end
+
+      it "does not report issues as corrected if their corrections keep the source name" do
+        source = Source.new("abcdef\n", "spec/foo_spec.cr")
+        source.add_issue(DummyRule.new, {1, 1}, "rename", &.rename("foo_spec.cr"))
+
+        source.correct!.should be_nil
+        source.path.should eq Path["spec", "foo_spec.cr"]
       end
 
       it "does not report issues as corrected if their corrections change nothing" do

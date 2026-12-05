@@ -30,33 +30,36 @@ module Ameba
       @project_path = Path[project_path]
     end
 
-    # Corrects any correctable issues and updates `code`.
-    # Returns the corrected issues, or `nil` if the code was unchanged.
+    private record Corrections, code : String, basename : String, issues : Array(Issue)
+
+    # Corrects any correctable issues and updates `code` and `path`.
+    # Returns the corrected issues, or `nil` if nothing was changed.
     def correct! : Array(Issue)?
-      corrected_code, corrected_issues = corrections(issues)
-      return if code == corrected_code
+      outcome = corrections(issues)
+      return unless changed_by?(outcome)
 
-      self.code = corrected_code
+      self.code = outcome.code
+      self.basename = outcome.basename
 
-      corrected_issues
+      outcome.issues
     end
 
     # Same as `#correct!`, but makes sure the source stays parsable. Corrections
     # breaking the syntax are dropped, which leaves their issues reported as
     # uncorrected.
     def correct_safely! : Array(Issue)?
-      corrected_code, corrected_issues = corrections(issues)
-      return if code == corrected_code
-      return corrected_issues if adopt_parsable(corrected_code)
+      outcome = corrections(issues)
+      return unless changed_by?(outcome)
+      return outcome.issues if adopt_parsable(outcome)
 
       # Retry without the corrections breaking the syntax on their own
       if breaking_issues = breaking_issues?(issues)
         drop_corrections { |issue| breaking_issues.includes?(issue) }
       end
 
-      corrected_code, corrected_issues = corrections(issues)
-      return if code == corrected_code
-      return corrected_issues if adopt_parsable(corrected_code)
+      outcome = corrections(issues)
+      return unless changed_by?(outcome)
+      return outcome.issues if adopt_parsable(outcome)
 
       # The remaining corrections break the syntax only when combined
       drop_corrections { true }
@@ -79,11 +82,20 @@ module Ameba
       @ast = nil
     end
 
-    # Returns the code with corrections of the given *candidates* applied, along
-    # with the ones which got applied. Conflicting issues are deferred until
-    # Runner reinspects the corrected source, as all corrections apply to the
-    # same source snapshot.
-    private def corrections(candidates) : {String, Array(Issue)}
+    private def basename=(basename : String)
+      return if basename == path.basename
+
+      @path = path.sibling(basename)
+      @project_path = project_path.sibling(basename)
+      @fullpath = nil
+      @ast = nil
+    end
+
+    # Returns the outcome of correcting the given *candidates*, along with the
+    # ones which got applied. Conflicting issues are deferred until Runner
+    # reinspects the corrected source, as all corrections apply to the same
+    # source snapshot.
+    private def corrections(candidates) : Corrections
       corrector = Corrector.new(code, line_offsets)
 
       corrected_issues = candidates.select do |issue|
@@ -91,15 +103,21 @@ module Ameba
           corrector.transaction { issue.correct(corrector) }
       end
 
-      {corrector.process, corrected_issues}
+      Corrections.new(corrector.process, corrector.basename || path.basename, corrected_issues)
     end
 
-    # Replaces `code` with the given one, unless it has syntax errors.
-    private def adopt_parsable(new_code) : Bool
-      return false unless new_ast = parse?(new_code)
+    private def changed_by?(outcome : Corrections) : Bool
+      code != outcome.code || path.basename != outcome.basename
+    end
 
-      self.code = new_code
+    # Adopts the given *outcome* of corrections, unless its code has syntax
+    # errors.
+    private def adopt_parsable(outcome : Corrections) : Bool
+      return false unless new_ast = parse?(outcome.code)
+
+      self.code = outcome.code
       @ast = new_ast
+      self.basename = outcome.basename
 
       true
     end
@@ -121,7 +139,7 @@ module Ameba
     private def breaking_issues?(candidates) : Array(Issue)?
       return if candidates.empty?
 
-      return if parse?(corrections(candidates).first)
+      return if parse?(corrections(candidates).code)
       return candidates if candidates.size == 1
 
       half = candidates.size // 2
