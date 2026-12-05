@@ -1288,14 +1288,14 @@ doesn't iterate over them, while <code>Array.new</code> raises <code>ArgumentErr
   </h2>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/7df23db/src/ameba/rule/performance/times_map.cr#L32" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/3d4a542/src/ameba/rule/performance/times_map.cr#L32" target="_blank">
         ameba/rule/performance/times_map.cr:32
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/7df23db/src/ameba/rule/performance/times_map.cr#L35" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/3d4a542/src/ameba/rule/performance/times_map.cr#L35" target="_blank">
         ameba/rule/performance/times_map.cr:35
       </a>
     
@@ -1318,6 +1318,11 @@ doesn't iterate over them, while <code>Array.new</code> raises <code>ArgumentErr
     
       <dt class="entry-const" id="MSG">
         <strong>MSG</strong> = <code><span class="s">&quot;Use `Array.new(%1$s) {...}` instead of `%1$s.times.map {...}.to_a`&quot;</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="MSG_BLOCK_ARG">
+        <strong>MSG_BLOCK_ARG</strong> = <code><span class="s">&quot;Use `Array.new(%1$s, &amp;...)` instead of `%1$s.times.map(&amp;...).to_a`&quot;</span></code>
       </dt>
       
     
@@ -1485,8 +1490,6 @@ doesn't iterate over them, while <code>Array.new</code> raises <code>ArgumentErr
     
       <li class="entry-summary">
         <a href="#test%28source%2Cnode%3ACrystal%3A%3ACall%29-instance-method" class="signature"><strong>#test</strong>(source, node : Crystal::Call)</a>
-        
-          <div class="summary"><p>ameba:disable Metrics/CyclomaticComplexity</p></div>
         
       </li>
     
@@ -2030,7 +2033,7 @@ doesn't iterate over them, while <code>Array.new</code> raises <code>ArgumentErr
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/7df23db/src/ameba/rule/performance/times_map.cr#L32" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/3d4a542/src/ameba/rule/performance/times_map.cr#L32" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2340,7 +2343,7 @@ referred to by their full names, which fails for the private ones</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/7df23db/src/ameba/rule/performance/times_map.cr#L35" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/3d4a542/src/ameba/rule/performance/times_map.cr#L35" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2373,15 +2376,10 @@ referred to by their full names, which fails for the private ones</p>
         <a class="method-permalink" href="#test%28source%2Cnode%3ACrystal%3A%3ACall%29-instance-method">#</a>
       </div>
       
-        <div class="doc">
-          
-          <p>ameba:disable Metrics/CyclomaticComplexity</p>
-        </div>
-      
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/7df23db/src/ameba/rule/performance/times_map.cr#L47" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/3d4a542/src/ameba/rule/performance/times_map.cr#L47" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2397,7 +2395,7 @@ referred to by their full names, which fails for the private ones</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/7df23db/src/ameba/rule/performance/times_map.cr#L42" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/3d4a542/src/ameba/rule/performance/times_map.cr#L43" target="_blank">View source</a>]
         
       </div>
     </div>
