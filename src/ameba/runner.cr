@@ -132,6 +132,7 @@ module Ameba
     end
 
     private def run_source(source) : Nil
+      original_path = source.path
       @formatter.source_started(source)
 
       # This variable is a 2D array used to track corrected issues after each
@@ -171,7 +172,7 @@ module Ameba
 
       source.issues[0, 0] = corrected_issues.flatten
 
-      File.write(source.path, source.code) unless corrected_issues.empty?
+      write_corrected(source, original_path) unless corrected_issues.empty?
     ensure
       source.issues.sort_by! do |issue|
         {
@@ -180,6 +181,11 @@ module Ameba
         }
       end
       @formatter.source_finished(source)
+    end
+
+    private def write_corrected(source, original_path) : Nil
+      File.rename(original_path, source.path) unless source.path == original_path
+      File.write(source.path, source.code)
     end
 
     # Explains an issue at a specified *location*.
@@ -235,7 +241,7 @@ module Ameba
     # Check whether a run created source identical to a previous run, which
     # means that we definitely have an infinite loop.
     private def check_for_infinite_loop(source, corrected_issues, processed_sources)
-      checksum = source.code.hash
+      checksum = {source.path, source.code}.hash
 
       if loop_start = processed_sources.index(checksum)
         raise InfiniteCorrectionLoopError.new(

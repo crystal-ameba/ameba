@@ -26,6 +26,16 @@ module Ameba::Rule::Lint
         CRYSTAL
     end
 
+    it "renames the source" do
+      source = Source.new("", Path["foo", "spec", "bar.cr"], Path["spec", "bar.cr"])
+
+      subject.catch(source).should_not be_valid
+      source.correct!.should eq source.issues
+
+      source.path.should eq Path["foo", "spec", "bar_spec.cr"]
+      source.project_path.should eq Path["spec", "bar_spec.cr"]
+    end
+
     context "properties" do
       context "#ignored_paths" do
         it "provide sane defaults" do

@@ -1,5 +1,3 @@
-require "file_utils"
-
 module Ameba::Rule::Lint
   # A rule that enforces spec filenames to have `_spec` suffix.
   #
@@ -43,11 +41,8 @@ module Ameba::Rule::Lint
 
       expected = "#{name}_spec"
 
-      issue_for(LOCATION, MSG % {expected, name}) do
-        new_path =
-          path.sibling(expected + path.extension)
-
-        FileUtils.mv(path, new_path)
+      issue_for(LOCATION, MSG % {expected, name}) do |corrector|
+        corrector.rename(expected + path.extension)
       end
     end
   end

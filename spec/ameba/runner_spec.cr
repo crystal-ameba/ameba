@@ -1,6 +1,18 @@
+require "file_utils"
 require "../spec_helper"
 
 module Ameba
+  private def with_spec_file(code, &)
+    dir = Path[File.tempname("ameba")]
+    path = dir / "spec" / "foo.cr"
+    Dir.mkdir_p(path.dirname)
+    File.write(path, code)
+
+    yield Source.new(code, path, Path["spec", "foo.cr"])
+  ensure
+    FileUtils.rm_rf(dir) if dir
+  end
+
   private def runner(files = [__FILE__], formatter = DummyFormatter.new)
     config = Config.load(skip_reading_config: true)
     config.formatter = formatter
@@ -449,6 +461,58 @@ module Ameba
 
         source.issues.map(&.corrected?).should eq [false]
         source.issues.map(&.correctable?).should eq [true]
+      end
+
+      it "renames a spec file" do
+        rules = [Rule::Lint::SpecFilename.new] of Rule::Base
+
+        with_spec_file("a = 1\n") do |source|
+          path = source.path
+
+          Runner.new(rules, [source], formatter, default_severity, autocorrect: true).run
+
+          File.exists?(path).should be_false
+          File.read(path.sibling("foo_spec.cr")).should eq "a = 1\n"
+          source.path.should eq path.sibling("foo_spec.cr")
+          source.issues.map(&.rule).should eq rules
+          source.should be_valid
+        end
+      end
+
+      it "renames a spec file when other issues are corrected as well" do
+        rules = [
+          Rule::Lint::SpecFilename.new,
+          Rule::Layout::TrailingWhitespace.new,
+        ] of Rule::Base
+
+        with_spec_file("a = 1  \n") do |source|
+          path = source.path
+
+          Runner.new(rules, [source], formatter, default_severity, autocorrect: true).run
+
+          File.exists?(path).should be_false
+          File.read(path.sibling("foo_spec.cr")).should eq "a = 1\n"
+          source.issues.map(&.rule).should eq rules
+          source.should be_valid
+        end
+      end
+
+      it "renames a spec file when another correction breaks the syntax" do
+        rules = [
+          Rule::Lint::SpecFilename.new,
+          BreakingCorrectionRule.new.tap(&.enabled = true),
+        ] of Rule::Base
+
+        with_spec_file("bar\n") do |source|
+          path = source.path
+
+          Runner.new(rules, [source], formatter, default_severity, autocorrect: true).run
+
+          File.exists?(path).should be_false
+          File.read(path.sibling("foo_spec.cr")).should eq "bar\n"
+          source.issues.map(&.rule).should eq rules
+          source.issues.map(&.corrected?).should eq [true, false]
+        end
       end
 
       it "handles rules with incompatible autocorrect" do
