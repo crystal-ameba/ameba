@@ -4,6 +4,52 @@ class Ameba::Source
   describe Corrector do
     code = "foo(bar)"
 
+    describe "#rename" do
+      it "schedules renaming the source file" do
+        corrector = Corrector.new(code)
+        corrector.basename.should be_nil
+
+        corrector.rename("foo_spec.cr")
+        corrector.basename.should eq "foo_spec.cr"
+        corrector.process.should eq code
+      end
+
+      it "keeps the rename scheduled already" do
+        corrector = Corrector.new(code)
+        corrector.rename("foo_spec.cr")
+        corrector.rename("bar_spec.cr")
+
+        corrector.basename.should eq "foo_spec.cr"
+      end
+    end
+
+    describe "#transaction" do
+      it "keeps a correction changing the code" do
+        corrector = Corrector.new(code)
+
+        corrector.transaction { corrector.replace(4...7, "baz") }.should be_true
+      end
+
+      it "keeps a correction renaming the source file" do
+        corrector = Corrector.new(code)
+
+        corrector.transaction { corrector.rename("foo_spec.cr") }.should be_true
+      end
+
+      it "discards a correction changing nothing" do
+        corrector = Corrector.new(code)
+
+        corrector.transaction { }.should be_false
+      end
+
+      it "discards a correction renaming the source file once again" do
+        corrector = Corrector.new(code)
+        corrector.transaction { corrector.rename("foo_spec.cr") }
+
+        corrector.transaction { corrector.rename("bar_spec.cr") }.should be_false
+      end
+    end
+
     context "with exclusive range" do
       it "#replace" do
         corrector = Corrector.new(code)

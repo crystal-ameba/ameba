@@ -10,11 +10,23 @@ class Ameba::Source
       @rewriter = Rewriter.new(code)
     end
 
-    # Keeps the corrections made by the block only if they change the code and
-    # don't conflict with the ones already scheduled. Returns `true` when they
-    # were kept.
+    # Name the source file is to be renamed to, if any.
+    getter basename : String?
+
+    # Keeps the corrections made by the block only if they change the code or
+    # rename the source file, and don't conflict with the ones already
+    # scheduled. Returns `true` when they were kept.
     def transaction(&) : Bool
-      @rewriter.transaction { yield }
+      basename = @basename
+      rewritten = @rewriter.transaction { yield }
+
+      rewritten || @basename != basename
+    end
+
+    # Schedules renaming the source file to *basename*, keeping its directory.
+    # A rename scheduled already takes precedence.
+    def rename(basename : String) : Nil
+      @basename ||= basename
     end
 
     # Replaces the code of the given range with *content*.
