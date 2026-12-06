@@ -539,14 +539,18 @@ module Ameba::AST
     # unless it's surrounded by blanks, as a division operator (`a /b / c`).
     #
     # If *possibly* is `true`, it returns `true` also for a `/` surrounded
-    # by blanks, and if the line continues past the end of the macro literal,
-    # i.e. after a macro expression (`foo /a{{ b }}/`).
+    # by blanks or on one of the following lines, as a regex literal might
+    # span multiple lines (`foo /a\n#{b}/`), and if the line continues past
+    # the end of the macro literal, i.e. after a macro expression (`foo /a{{ b }}/`).
     private def regex_closed_on_line?(*, possibly = false) : Bool
       index = @reader.pos + 1
+      line_ended = false
 
       while index < @reader.string.bytesize
         case char_at(index)
-        when '\n' then return false
+        when '\n'
+          return false unless possibly
+          line_ended = true
         when '\\' then index += 1
         when '/'
           return true if possibly || !(char_at(index - 1).in?(' ', '\t') &&
@@ -554,7 +558,7 @@ module Ameba::AST
         end
         index += 1
       end
-      possibly
+      possibly && !line_ended
     end
 
     # Returns `true` if the operator at the reader's position is used

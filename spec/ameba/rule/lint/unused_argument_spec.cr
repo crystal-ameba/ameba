@@ -444,6 +444,17 @@ module Ameba::Rule::Lint
           CRYSTAL
       end
 
+      it "doesn't report block args referenced in a multiline regex interpolation in a macro" do
+        expect_no_issues subject, <<-'CRYSTAL'
+          [6].each do |value|
+            {% begin %}
+              puts /prefix
+              #{value}/
+            {% end %}
+          end
+          CRYSTAL
+      end
+
       it "reports unused block args if a method named `macro` references a local variable" do
         expect_issue subject, <<-CRYSTAL
           {% begin %}
