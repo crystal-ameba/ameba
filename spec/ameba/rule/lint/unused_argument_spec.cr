@@ -470,6 +470,21 @@ module Ameba::Rule::Lint
           CRYSTAL
       end
 
+      it "reports unused block args if a method named `macro` with blanks after `def` references a local variable" do
+        expect_issue subject, <<-CRYSTAL
+          {% begin %}
+            def  macro {% if true %}{% end %}
+              value = 1
+              puts value
+            end
+          {% end %}
+
+          [6].each do |value|
+                     # ^^^^^ error: Unused argument `value`. [...]
+          end
+          CRYSTAL
+      end
+
       it "reports unused block args commented out by a macro branch with a literal condition" do
         expect_issue subject, <<-CRYSTAL
           [6].each do |value|

@@ -139,8 +139,9 @@ module Ameba::AST
     private class MacroDefinitionsFinder < Crystal::Visitor
       # Matches a macro definition within the macro literal, also one
       # with an interpolated name (i.e. `macro {{ name.id }}`), but not
-      # a method named `macro` (i.e. `def macro`)
-      MACRO_DEFINITION = /(?<![\p{L}\p{N}_.:@$]|\bdef\s)macro(?:\s+[\p{L}_]|[ \t]+\z)/
+      # a method named `macro` (i.e. `def macro`), skipped as a whole, since
+      # lookbehinds can't tell any number of blanks following the `def`
+      MACRO_DEFINITION = /\bdef\s+macro(*SKIP)(*FAIL)|(?<![\p{L}\p{N}_.:@$])macro(?:\s+[\p{L}_]|[ \t]+\z)/
 
       getter macros = [] of Crystal::ASTNode
 
