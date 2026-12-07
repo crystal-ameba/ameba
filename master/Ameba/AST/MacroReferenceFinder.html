@@ -159,6 +159,11 @@
       
     </li>
   
+  <li class=" " data-id="ameba/Ameba/AST/MacroCodeMatcher" data-name="ameba::ast::macrocodematcher">
+      <a href="../../Ameba/AST/MacroCodeMatcher.html">MacroCodeMatcher</a>
+      
+    </li>
+  
   <li class=" " data-id="ameba/Ameba/AST/MacroCodeScanner" data-name="ameba::ast::macrocodescanner">
       <a href="../../Ameba/AST/MacroCodeScanner.html">MacroCodeScanner</a>
       
@@ -1220,7 +1225,7 @@
 </h1>
 
 
-  <ul class="superclass-hierarchy"><li class="superclass"><a href="../../Ameba/AST/MacroReferenceFinder.html">Ameba::AST::MacroReferenceFinder</a></li><li class="superclass">Crystal::Visitor</li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../../Ameba/AST/MacroReferenceFinder.html">Ameba::AST::MacroReferenceFinder</a></li><li class="superclass"><a href="../../Ameba/AST/MacroCodeMatcher.html">Ameba::AST::MacroCodeMatcher</a></li><li class="superclass">Crystal::Visitor</li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
 
 
 
@@ -1266,7 +1271,7 @@ is a plain code (i.e. <code>{% if flag?(:foo) %} foo {% end %}</code>).</p>
   </h2>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/ce6e81f/src/ameba/ast/visitors/macro_reference_finder.cr#L9" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/87f4129/src/ameba/ast/visitors/macro_reference_finder.cr#L9" target="_blank">
         ameba/ast/visitors/macro_reference_finder.cr
       </a>
     
@@ -1312,37 +1317,9 @@ is a plain code (i.e. <code>{% if flag?(:foo) %} foo {% end %}</code>).</p>
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#references%3D%28references%3ABool%29-instance-method" class="signature"><strong>#references=</strong>(references : Bool)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
         <a href="#references%3F%3ABool-instance-method" class="signature"><strong>#references?</strong> : Bool</a>
         
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#visit%28node%3ACrystal%3A%3AMacroLiteral%29-instance-method" class="signature"><strong>#visit</strong>(node : Crystal::MacroLiteral)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#visit%28node%3ACrystal%3A%3AMacroExpression%29-instance-method" class="signature"><strong>#visit</strong>(node : Crystal::MacroExpression)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#visit%28node%3ACrystal%3A%3AMacroFor%29-instance-method" class="signature"><strong>#visit</strong>(node : Crystal::MacroFor)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#visit%28node%3ACrystal%3A%3AMacroIf%29-instance-method" class="signature"><strong>#visit</strong>(node : Crystal::MacroIf)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#visit%28node%3ACrystal%3A%3AASTNode%29-instance-method" class="signature"><strong>#visit</strong>(node : Crystal::ASTNode)</a>
+          <div class="summary"><p>Returns <code>true</code> if the variable is referenced within the node</p></div>
         
       </li>
     
@@ -1351,6 +1328,42 @@ is a plain code (i.e. <code>{% if flag?(:foo) %} foo {% end %}</code>).</p>
 
 
   <div class="methods-inherited">
+    
+      
+
+  <h3>Instance methods inherited from class <code><a href="../../Ameba/AST/MacroCodeMatcher.html">Ameba::AST::MacroCodeMatcher</a></code></h3>
+  
+  
+    <a href="../../Ameba/AST/MacroCodeMatcher.html#matches%3F%3ABool-instance-method" class="tooltip">
+      <span>matches? : Bool</span>
+    matches?</a>, 
+    
+  
+    <a href="../../Ameba/AST/MacroCodeMatcher.html#visit%28node%3ACrystal%3A%3AMacroLiteral%29-instance-method" class="tooltip">
+      <span>visit(node : Crystal::MacroLiteral)<br/>visit(node : Crystal::Expressions)<br/>visit(node : Crystal::MacroExpression)<br/>visit(node : Crystal::MacroFor)<br/>visit(node : Crystal::MacroIf)<br/>visit(node : Crystal::ASTNode)</span>
+    visit</a>
+    
+  
+
+
+      
+
+  <h3>Constructor methods inherited from class <code><a href="../../Ameba/AST/MacroCodeMatcher.html">Ameba::AST::MacroCodeMatcher</a></code></h3>
+  
+  
+    <a href="../../Ameba/AST/MacroCodeMatcher.html#new%28node%2Cregex%3ARegex%29-class-method" class="tooltip">
+      <span>new(node, regex : Regex)</span>
+    new</a>
+    
+  
+
+
+      
+
+
+      
+
+
     
       
 
@@ -1414,7 +1427,7 @@ is a plain code (i.e. <code>{% if flag?(:foo) %} foo {% end %}</code>).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/ce6e81f/src/ameba/ast/visitors/macro_reference_finder.cr#L43" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/87f4129/src/ameba/ast/visitors/macro_reference_finder.cr#L38" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1435,22 +1448,6 @@ is a plain code (i.e. <code>{% if flag?(:foo) %} foo {% end %}</code>).</p>
     Instance Method Detail
   </h2>
   
-    <div class="entry-detail" id="references=(references:Bool)-instance-method">
-      <div class="signature">
-        
-        def <strong>references=</strong>(references : Bool)
-
-        <a class="method-permalink" href="#references%3D%28references%3ABool%29-instance-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-          [<a href="https://github.com/crystal-ameba/ameba/blob/ce6e81f/src/ameba/ast/visitors/macro_reference_finder.cr#L38" target="_blank">View source</a>]
-        
-      </div>
-    </div>
-  
     <div class="entry-detail" id="references?:Bool-instance-method">
       <div class="signature">
         
@@ -1459,90 +1456,15 @@ is a plain code (i.e. <code>{% if flag?(:foo) %} foo {% end %}</code>).</p>
         <a class="method-permalink" href="#references%3F%3ABool-instance-method">#</a>
       </div>
       
-      <br/>
-      <div>
-        
-          [<a href="https://github.com/crystal-ameba/ameba/blob/ce6e81f/src/ameba/ast/visitors/macro_reference_finder.cr#L38" target="_blank">View source</a>]
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="visit(node:Crystal::MacroLiteral)-instance-method">
-      <div class="signature">
-        
-        def <strong>visit</strong>(node : Crystal::MacroLiteral)
-
-        <a class="method-permalink" href="#visit%28node%3ACrystal%3A%3AMacroLiteral%29-instance-method">#</a>
-      </div>
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if the variable is referenced within the node</p>
+        </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/ce6e81f/src/ameba/ast/visitors/macro_reference_finder.cr#L68" target="_blank">View source</a>]
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="visit(node:Crystal::MacroExpression)-instance-method">
-      <div class="signature">
-        
-        def <strong>visit</strong>(node : Crystal::MacroExpression)
-
-        <a class="method-permalink" href="#visit%28node%3ACrystal%3A%3AMacroExpression%29-instance-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-          [<a href="https://github.com/crystal-ameba/ameba/blob/ce6e81f/src/ameba/ast/visitors/macro_reference_finder.cr#L72" target="_blank">View source</a>]
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="visit(node:Crystal::MacroFor)-instance-method">
-      <div class="signature">
-        
-        def <strong>visit</strong>(node : Crystal::MacroFor)
-
-        <a class="method-permalink" href="#visit%28node%3ACrystal%3A%3AMacroFor%29-instance-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-          [<a href="https://github.com/crystal-ameba/ameba/blob/ce6e81f/src/ameba/ast/visitors/macro_reference_finder.cr#L78" target="_blank">View source</a>]
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="visit(node:Crystal::MacroIf)-instance-method">
-      <div class="signature">
-        
-        def <strong>visit</strong>(node : Crystal::MacroIf)
-
-        <a class="method-permalink" href="#visit%28node%3ACrystal%3A%3AMacroIf%29-instance-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-          [<a href="https://github.com/crystal-ameba/ameba/blob/ce6e81f/src/ameba/ast/visitors/macro_reference_finder.cr#L82" target="_blank">View source</a>]
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="visit(node:Crystal::ASTNode)-instance-method">
-      <div class="signature">
-        
-        def <strong>visit</strong>(node : Crystal::ASTNode)
-
-        <a class="method-permalink" href="#visit%28node%3ACrystal%3A%3AASTNode%29-instance-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-          [<a href="https://github.com/crystal-ameba/ameba/blob/ce6e81f/src/ameba/ast/visitors/macro_reference_finder.cr#L96" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/87f4129/src/ameba/ast/visitors/macro_reference_finder.cr#L53" target="_blank">View source</a>]
         
       </div>
     </div>
