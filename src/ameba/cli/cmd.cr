@@ -36,8 +36,11 @@ module Ameba::CLI
     # Some issues are left.
     Issues = 1
 
-    # The run was aborted, a rule or a correction raised an exception,
-    # corrections got stuck in a loop, or a file couldn't be read or written.
+    # A rule or a correction raised an exception, corrections got
+    # stuck in a loop, or a file couldn't be read or written.
+    Crash = 2
+
+    # The run was aborted.
     Aborted = 255
   end
 
@@ -91,7 +94,7 @@ module Ameba::CLI
       if location_to_explain
         explained_issue = runner.explain(location_to_explain, output)
         print_crashes(runner, explained_issue, output)
-        return runner.crashed? ? ExitCode::Aborted : ExitCode::Success
+        return runner.crashed? ? ExitCode::Crash : ExitCode::Success
       end
 
       exit_code_of(runner)
@@ -114,7 +117,7 @@ module Ameba::CLI
 
   private def exit_code_of(runner)
     case
-    when runner.crashed? then ExitCode::Aborted
+    when runner.crashed? then ExitCode::Crash
     when runner.success? then ExitCode::Success
     else                      ExitCode::Issues
     end

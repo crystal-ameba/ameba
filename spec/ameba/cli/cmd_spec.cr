@@ -9,6 +9,7 @@ module Ameba
       it "has the documented values" do
         CLI::ExitCode::Success.value.should eq 0
         CLI::ExitCode::Issues.value.should eq 1
+        CLI::ExitCode::Crash.value.should eq 2
         CLI::ExitCode::Aborted.value.should eq 255
       end
     end
@@ -22,21 +23,21 @@ module Ameba
         CLI.exit_code(["-f", "silent", "--only", "Ameba/ErrorRule", __FILE__]).should eq CLI::ExitCode::Issues
       end
 
-      it "is 255 if a correction raised, even with other issues left" do
+      it "is two if a correction raised, even with other issues left" do
         with_temp_file do |path|
           File.write(path, "foo\n")
 
           args = ["-f", "silent", "--fix", "--only", "Ameba/RaisingCorrectionRule,Ameba/ErrorRule", path]
-          CLI.exit_code(args).should eq CLI::ExitCode::Aborted
+          CLI.exit_code(args).should eq CLI::ExitCode::Crash
         end
       end
 
-      it "is 255 if corrections got stuck in a loop" do
+      it "is two if corrections got stuck in a loop" do
         with_temp_file do |path|
           File.write(path, "class A; end\n")
 
           args = ["-f", "silent", "--fix", "--only", "Ameba/AtoB,Ameba/BtoA", path]
-          CLI.exit_code(args).should eq CLI::ExitCode::Aborted
+          CLI.exit_code(args).should eq CLI::ExitCode::Crash
           File.read(path).should eq "class A; end\n"
         end
       end
@@ -51,7 +52,7 @@ module Ameba
         end
       end
 
-      it "is 255 when explaining an issue of a file which can't be read" do
+      it "is two when explaining an issue of a file which can't be read" do
         with_temp_file do |path|
           File.write(path, "a = 1\n")
           File.chmod(path, 0o000)
@@ -63,7 +64,7 @@ module Ameba
             output = IO::Memory.new
             args = ["-f", "silent", "--only", "Lint/Syntax", "--explain", "#{path}:1:2"]
 
-            CLI.exit_code(args, output).should eq CLI::ExitCode::Aborted
+            CLI.exit_code(args, output).should eq CLI::ExitCode::Crash
             output.to_s.should contain "Could not read the file"
           ensure
             # Lets the file get deleted on any platform
@@ -80,7 +81,7 @@ module Ameba
           location = "#{Path[path].relative_to(Dir.current)}:1:1"
           args = ["-f", "silent", "--only", "Ameba/IssueThenRaiseRule", "--explain", location]
 
-          CLI.exit_code(args, output).should eq CLI::ExitCode::Aborted
+          CLI.exit_code(args, output).should eq CLI::ExitCode::Crash
           output.to_s.should contain "Issue before raising"
           output.to_s.should contain "something went wrong"
         end
