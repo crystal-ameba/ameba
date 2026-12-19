@@ -39,7 +39,7 @@ module Ameba::Rule::Style
     MSG = "Large numbers should be written with underscores: `%s`"
 
     def test(source)
-      Tokenizer.new(source).run do |token|
+      source.tokens.each do |token|
         next unless token.type.number? && decimal?(token.raw)
 
         parsed = parse_number(token.raw)

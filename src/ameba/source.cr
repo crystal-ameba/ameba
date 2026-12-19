@@ -74,6 +74,7 @@ module Ameba
     protected def replace_code(@code, @ast = nil) : Nil
       @lines = nil
       @line_offsets = nil
+      @tokens = nil
     end
 
     # Returns lines of code split by new line character.
@@ -86,6 +87,22 @@ module Ameba
     # source.lines # => ["a = 1", "b = 2"]
     # ```
     getter lines : Array(String) { code.split(/\r?\n/) }
+
+    # Tokens of the code, up to the first syntax error (if any).
+    # Shared by the rules, so that the code gets tokenized only once.
+    #
+    # NOTE: Neither the array nor the tokens should be modified,
+    #       as that would affect the other rules.
+    getter tokens : Array(Crystal::Token) do
+      tokens = [] of Crystal::Token
+      Tokenizer.new(self).run { |token| tokens << token }
+      tokens
+    end
+
+    # Drops the cached tokens, as they take a considerable amount of memory.
+    protected def clear_tokens : Nil
+      @tokens = nil
+    end
 
     # Positions at which the code lines start.
     protected getter line_offsets : Array(Int32) { self.class.line_offsets(code) }

@@ -59,15 +59,17 @@ module Ameba::Rule::Style
     end
 
     private class TokenProcessor
+      @tokens : Array(Crystal::Token)
+
       def initialize(source, @rule : PercentLiteralDelimiters)
-        @tokenizer = Tokenizer.new(source)
+        @tokens = source.tokens
       end
 
       def run(&on_literal : LiteralState -> Nil) : Nil
         current_state = {} of Int32 => LiteralState
         nest_level = 0
 
-        @tokenizer.run do |token|
+        @tokens.each do |token|
           case token.type
           when .string_array_start?, .symbol_array_start?, .delimiter_start?
             nest_level += 1

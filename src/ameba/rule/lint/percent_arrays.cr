@@ -37,7 +37,7 @@ module Ameba::Rule::Lint
     def test(source)
       issue = start_token = nil
 
-      Tokenizer.new(source).run do |token|
+      source.tokens.each do |token|
         case token.type
         when .string_array_start?, .symbol_array_start?
           start_token = token

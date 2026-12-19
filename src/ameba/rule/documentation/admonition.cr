@@ -54,7 +54,7 @@ module Ameba::Rule::Documentation
     end
 
     def test(source)
-      Tokenizer.new(source).run do |token|
+      source.tokens.each do |token|
         next unless token.type.comment?
         next unless doc = token.value.to_s
 

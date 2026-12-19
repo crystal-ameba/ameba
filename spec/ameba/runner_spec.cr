@@ -51,6 +51,14 @@ module Ameba
         end
       end
 
+      it "drops the cached tokens of the inspected sources" do
+        rules = [Rule::Lint::PercentArrays.new] of Rule::Base
+        source = Source.new("%w[foo bar]", "source.cr")
+
+        Runner.new(rules, [source], formatter, default_severity).run
+        source.@tokens.should be_nil
+      end
+
       it "checks accordingly to the rule #since_version" do
         rules = [VersionedRule.new] of Rule::Base
         source = Source.new(path: "source.cr")
