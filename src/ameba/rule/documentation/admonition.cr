@@ -54,12 +54,12 @@ module Ameba::Rule::Documentation
     end
 
     def test(source)
+      pattern =
+        /^#\s*(?<admonition>#{Regex.union(admonitions)})(?:\((?<context>.+?)\))?(?:\W+|$)/m
+
       source.tokens.each do |token|
         next unless token.type.comment?
         next unless doc = token.value.to_s
-
-        pattern =
-          /^#\s*(?<admonition>#{Regex.union(admonitions)})(?:\((?<context>.+?)\))?(?:\W+|$)/m
 
         matches = doc.scan(pattern)
         matches.each do |match|
