@@ -38,6 +38,9 @@ module Ameba::Rule::Lint
     MSG = "Unused `rescue` variable `%s`"
 
     def test(source)
+      # Building the scopes is costly, while `rescue` variables are rare
+      return unless RescueVariableFinder.new(source.ast).found?
+
       AST::ScopeVisitor.new(self, source, visit_field_macros: true)
     end
 
@@ -75,6 +78,23 @@ module Ameba::Rule::Lint
       var.assignments.any? do |assign|
         assign.scope.same?(scope) && assign.node.is_a?(Crystal::Rescue)
       end
+    end
+  end
+
+  private class RescueVariableFinder < Crystal::Visitor
+    getter? found = false
+
+    def initialize(node)
+      node.accept(self)
+    end
+
+    def visit(node : Crystal::Rescue)
+      @found ||= !node.name.nil?
+      !@found
+    end
+
+    def visit(node : Crystal::ASTNode)
+      !@found
     end
   end
 end
