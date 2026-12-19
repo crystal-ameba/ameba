@@ -374,6 +374,11 @@
       
         <ul>
   
+  <li class=" " data-id="ameba/Ameba/Issue/Outcome" data-name="ameba::issue::outcome">
+      <a href="../Ameba/Issue/Outcome.html">Outcome</a>
+      
+    </li>
+  
   <li class=" " data-id="ameba/Ameba/Issue/Status" data-name="ameba::issue::status">
       <a href="../Ameba/Issue/Status.html">Status</a>
       
@@ -1144,6 +1149,11 @@
       
         <ul>
   
+  <li class=" " data-id="ameba/Ameba/Source/Correction" data-name="ameba::source::correction">
+      <a href="../Ameba/Source/Correction.html">Correction</a>
+      
+    </li>
+  
   <li class=" " data-id="ameba/Ameba/Source/Corrector" data-name="ameba::source::corrector">
       <a href="../Ameba/Source/Corrector.html">Corrector</a>
       
@@ -1283,28 +1293,35 @@ Has path, lines of code and issues reported by rules.</p>
   </h2>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L4" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L4" target="_blank">
         ameba/source.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source/corrector.cr#L3" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source/correction.cr#L1" target="_blank">
+        ameba/source/correction.cr
+      </a>
+    
+    <br/>
+  
+    
+      <a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source/corrector.cr#L3" target="_blank">
         ameba/source/corrector.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source/rewriter.cr#L1" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source/rewriter.cr#L1" target="_blank">
         ameba/source/rewriter.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/spec/support.cr#L8" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/spec/support.cr#L8" target="_blank">
         ameba/spec/support.cr
       </a>
     
@@ -1325,6 +1342,13 @@ Has path, lines of code and issues reported by rules.</p>
     Constructors
   </h2>
   <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#from_file%28path%3APath%7CString%2Cproject_path%3APath%7CString%3Dpath%29%3Aself-class-method" class="signature"><strong>.from_file</strong>(path : Path | String, project_path : Path | String = path) : <span class="k">self</span></a>
+        
+          <div class="summary"><p>Creates a new source from the file at the given <em>path</em>.</p></div>
+        
+      </li>
     
       <li class="entry-summary">
         <a href="#new%28code%3AString%3D%22%22%2Cpath%3APath%7CString%3D%22%22%2Cproject_path%3APath%7CString%3Dpath%29-class-method" class="signature"><strong>.new</strong>(code : String = <span class="s">&quot;&quot;</span>, path : Path | String = <span class="s">&quot;&quot;</span>, project_path : Path | String = path)</a>
@@ -1427,7 +1451,7 @@ Has path, lines of code and issues reported by rules.</p>
       <li class="entry-summary">
         <a href="#parsable%3F%3ABool-instance-method" class="signature"><strong>#parsable?</strong> : Bool</a>
         
-          <div class="summary"><p>Returns <code>true</code> if <code><a href="../Ameba/Source.html#code%3AString-instance-method">#code</a></code> has no syntax errors.</p></div>
+          <div class="summary"><p>Returns <code>true</code> if <code><a href="../Ameba/Source.html#code%3AString-instance-method">#code</a></code> has no syntax errors, nor invalid UTF-8, and the parser doesn't raise an unexpected exception.</p></div>
         
       </li>
     
@@ -1453,6 +1477,13 @@ Has path, lines of code and issues reported by rules.</p>
       </li>
     
       <li class="entry-summary">
+        <a href="#revert_to%28code%3AString%29%3ANil-instance-method" class="signature"><strong>#revert_to</strong>(code : String) : Nil</a>
+        
+          <div class="summary"><p>Goes back to the given <em>code</em>, forgetting about the issues of the current one.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#spec%3F-instance-method" class="signature"><strong>#spec?</strong></a>
         
           <div class="summary"><p>Returns <code>true</code> if the source is a spec file, <code>false</code> otherwise.</p></div>
@@ -1470,8 +1501,13 @@ Has path, lines of code and issues reported by rules.</p>
   <h3>Instance methods inherited from module <code><a href="../Ameba/Reportable.html">Ameba::Reportable</a></code></h3>
   
   
-    <a href="../Ameba/Reportable.html#add_issue%28rule%2Clocation%3ACrystal%3A%3ALocation%7CNil%2Cend_location%3ACrystal%3A%3ALocation%7CNil%2Cmessage%3AString%2Cstatus%3AIssue%3A%3AStatus%7CNil%3Dnil%2Cblock%3ASource%3A%3ACorrector-%3E%7CNil%3Dnil%29%3AIssue-instance-method" class="tooltip">
-      <span>add_issue(rule, location : Crystal::Location | Nil, end_location : Crystal::Location | Nil, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>) : Issue<br/>add_issue(rule, location : Crystal::Location | Nil, end_location : Crystal::Location | Nil, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, &block : Source::Corrector -> ) : Issue<br/>add_issue(rule, location : Tuple(Crystal::Location, Crystal::Location), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>) : Issue<br/>add_issue(rule, token : Crystal::Token, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>) : Issue<br/>add_issue(rule, location : Tuple(Int32, Int32), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>) : Issue<br/>add_issue(rule, location : Tuple(Int32, Int32), end_location : Tuple(Int32, Int32), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>) : Issue<br/>add_issue(rule, node : Crystal::ASTNode, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>, *, prefer_name_location = <span class="n">false</span>) : Issue<br/>add_issue(rule, location : Tuple(Int32, Int32), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, &block : Source::Corrector -> ) : Issue<br/>add_issue(rule, token : Crystal::Token, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, &block : Source::Corrector -> ) : Issue<br/>add_issue(rule, location : Tuple(Int32, Int32), end_location : Tuple(Int32, Int32), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, &block : Source::Corrector -> ) : Issue<br/>add_issue(rule, node : Crystal::ASTNode, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, *, prefer_name_location = <span class="n">false</span>, &block : Source::Corrector -> ) : Issue</span>
+    <a href="../Ameba/Reportable.html#add_crash_issue%28rule%2Cmessage%3AString%29%3ANil-instance-method" class="tooltip">
+      <span>add_crash_issue(rule, message : String) : Nil</span>
+    add_crash_issue</a>, 
+    
+  
+    <a href="../Ameba/Reportable.html#add_issue%28rule%2Clocation%3ATuple%28Crystal%3A%3ALocation%2CCrystal%3A%3ALocation%29%2Cmessage%3AString%2Cstatus%3AIssue%3A%3AStatus%7CNil%3Dnil%2Cblock%3ASource%3A%3ACorrector-%3E%7CNil%3Dnil%29%3AIssue-instance-method" class="tooltip">
+      <span>add_issue(rule, location : Tuple(Crystal::Location, Crystal::Location), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>) : Issue<br/>add_issue(rule, token : Crystal::Token, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>) : Issue<br/>add_issue(rule, location : Tuple(Int32, Int32), end_location : Tuple(Int32, Int32), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>) : Issue<br/>add_issue(rule, location : Crystal::Location | Nil, end_location : Crystal::Location | Nil, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>, *, outcome : Issue::Outcome = <span class="n">:pending</span>) : Issue<br/>add_issue(rule, location : Crystal::Location | Nil, end_location : Crystal::Location | Nil, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, &block : Source::Corrector -> ) : Issue<br/>add_issue(rule, location : Tuple(Int32, Int32), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>, *, outcome : Issue::Outcome = <span class="n">:pending</span>) : Issue<br/>add_issue(rule, node : Crystal::ASTNode, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>, *, prefer_name_location = <span class="n">false</span>) : Issue<br/>add_issue(rule, location : Tuple(Int32, Int32), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, &block : Source::Corrector -> ) : Issue<br/>add_issue(rule, token : Crystal::Token, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, &block : Source::Corrector -> ) : Issue<br/>add_issue(rule, location : Tuple(Int32, Int32), end_location : Tuple(Int32, Int32), message : String, status : Issue::Status | Nil = <span class="n">nil</span>, &block : Source::Corrector -> ) : Issue<br/>add_issue(rule, node : Crystal::ASTNode, message : String, status : Issue::Status | Nil = <span class="n">nil</span>, *, prefer_name_location = <span class="n">false</span>, &block : Source::Corrector -> ) : Issue</span>
     add_issue</a>, 
     
   
@@ -1804,6 +1840,28 @@ Has path, lines of code and issues reported by rules.</p>
     Constructor Detail
   </h2>
   
+    <div class="entry-detail" id="from_file(path:Path|String,project_path:Path|String=path):self-class-method">
+      <div class="signature">
+        
+        def self.<strong>from_file</strong>(path : Path | String, project_path : Path | String = path) : <span class="k">self</span>
+
+        <a class="method-permalink" href="#from_file%28path%3APath%7CString%2Cproject_path%3APath%7CString%3Dpath%29%3Aself-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Creates a new source from the file at the given <em>path</em>. If it can't
+be read, the source has no code and reports that as an issue.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L35" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="new(code:String=&quot;&quot;,path:Path|String=&quot;&quot;,project_path:Path|String=path)-class-method">
       <div class="signature">
         
@@ -1823,7 +1881,7 @@ Has path, lines of code and issues reported by rules.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L28" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L28" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1839,7 +1897,7 @@ Has path, lines of code and issues reported by rules.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/spec/support.cr#L9" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/spec/support.cr#L9" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1872,7 +1930,7 @@ Has path, lines of code and issues reported by rules.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L152" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L94" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1909,7 +1967,7 @@ source.ast</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L166" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L108" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1930,7 +1988,7 @@ source.ast</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L18" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1952,7 +2010,7 @@ Returns the corrected issues, or <code>nil</code> if the code was unchanged.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L35" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L46" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1968,14 +2026,14 @@ Returns the corrected issues, or <code>nil</code> if the code was unchanged.</p>
         <div class="doc">
           
           <p>Same as <code><a href="../Ameba/Source.html#correct%21%3AArray%28Issue%29%7CNil-instance-method">#correct!</a></code>, but makes sure the source stays parsable. Corrections
-breaking the syntax are dropped, which leaves their issues reported as
-uncorrected.</p>
+breaking the syntax or raising an exception are dropped, which leaves their
+issues reported as uncorrected.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L47" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L53" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1996,7 +2054,7 @@ uncorrected.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L201" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L146" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2017,7 +2075,7 @@ uncorrected.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L15" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L15" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2033,10 +2091,9 @@ uncorrected.</p>
         <div class="doc">
           
           <p>Returns lines of code split by new line character.
-Since <code><a href="../Ameba/Source.html#code%3AString-instance-method">#code</a></code> is immutable and can't be changed, this
-method caches lines in an instance variable, so calling
-it a second time will not perform a split, but will return
-lines instantly.</p>
+This method caches lines in an instance variable until
+<code><a href="../Ameba/Source.html#code%3AString-instance-method">#code</a></code> changes, so calling it a second time will not
+perform a split, but will return lines instantly.</p>
 <pre><code class="language-crystal">source <span class="o">=</span> <span class="t">Ameba</span><span class="t">::</span><span class="t">Source</span>.new(<span class="s">&quot;a = 1\nb = 2&quot;</span>, path)
 source.lines <span class="c"># =&gt; [&quot;a = 1&quot;, &quot;b = 2&quot;]</span></code></pre>
         </div>
@@ -2044,7 +2101,7 @@ source.lines <span class="c"># =&gt; [&quot;a = 1&quot;, &quot;b = 2&quot;]</spa
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L146" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L88" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2059,13 +2116,14 @@ source.lines <span class="c"># =&gt; [&quot;a = 1&quot;, &quot;b = 2&quot;]</spa
       
         <div class="doc">
           
-          <p>Returns <code>true</code> if <code><a href="../Ameba/Source.html#code%3AString-instance-method">#code</a></code> has no syntax errors.</p>
+          <p>Returns <code>true</code> if <code><a href="../Ameba/Source.html#code%3AString-instance-method">#code</a></code> has no syntax errors, nor invalid UTF-8,
+and the parser doesn't raise an unexpected exception. See <code>#parse?</code>.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L68" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L65" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2086,7 +2144,7 @@ source.lines <span class="c"># =&gt; [&quot;a = 1&quot;, &quot;b = 2&quot;]</spa
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L9" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L9" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2107,7 +2165,7 @@ source.lines <span class="c"># =&gt; [&quot;a = 1&quot;, &quot;b = 2&quot;]</spa
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L206" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L151" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2128,7 +2186,28 @@ source.lines <span class="c"># =&gt; [&quot;a = 1&quot;, &quot;b = 2&quot;]</spa
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L12" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L12" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="revert_to(code:String):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>revert_to</strong>(code : String) : Nil
+
+        <a class="method-permalink" href="#revert_to%28code%3AString%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Goes back to the given <em>code</em>, forgetting about the issues of the current one.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L58" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2149,7 +2228,7 @@ source.lines <span class="c"># =&gt; [&quot;a = 1&quot;, &quot;b = 2&quot;]</spa
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/source.cr#L196" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/source.cr#L141" target="_blank">View source</a>]
         
       </div>
     </div>

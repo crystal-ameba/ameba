@@ -374,6 +374,11 @@
       
         <ul>
   
+  <li class=" " data-id="ameba/Ameba/Issue/Outcome" data-name="ameba::issue::outcome">
+      <a href="Ameba/Issue/Outcome.html">Outcome</a>
+      
+    </li>
+  
   <li class=" " data-id="ameba/Ameba/Issue/Status" data-name="ameba::issue::status">
       <a href="Ameba/Issue/Status.html">Status</a>
       
@@ -1144,6 +1149,11 @@
       
         <ul>
   
+  <li class=" " data-id="ameba/Ameba/Source/Correction" data-name="ameba::source::correction">
+      <a href="Ameba/Source/Correction.html">Correction</a>
+      
+    </li>
+  
   <li class=" " data-id="ameba/Ameba/Source/Corrector" data-name="ameba::source::corrector">
       <a href="Ameba/Source/Corrector.html">Corrector</a>
       
@@ -1310,6 +1320,16 @@ Finished in 389.45 milliseconds
 </a>Autocorrection</h3>
 <p>Rules that are marked as <code>[Correctable]</code> in the output can be automatically corrected using <code>--fix</code> flag:</p>
 <pre><code class="language-sh">$ ameba --fix</code></pre>
+<h3><a id="exit-codes" class="anchor" href="#exit-codes">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Exit codes</h3>
+<p>| Code  | Meaning |
+| ----- | ------- |
+| <code>0</code>   | No issues left, including when <code>--fix</code> corrected all of them |
+| <code>1</code>   | Some issues are left |
+| <code>255</code> | A rule or a correction raised an exception, corrections got stuck in an infinite loop, or a file couldn't be read or written. Any of these is reported as an issue, and the other rules and files were processed as usual. Also used if the run was aborted, e.g. because of an invalid configuration |</p>
 <h3><a id="explain-issues" class="anchor" href="#explain-issues">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>

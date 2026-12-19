@@ -374,6 +374,11 @@
       
         <ul>
   
+  <li class=" " data-id="ameba/Ameba/Issue/Outcome" data-name="ameba::issue::outcome">
+      <a href="../Ameba/Issue/Outcome.html">Outcome</a>
+      
+    </li>
+  
   <li class=" " data-id="ameba/Ameba/Issue/Status" data-name="ameba::issue::status">
       <a href="../Ameba/Issue/Status.html">Status</a>
       
@@ -1144,6 +1149,11 @@
       
         <ul>
   
+  <li class=" " data-id="ameba/Ameba/Source/Correction" data-name="ameba::source::correction">
+      <a href="../Ameba/Source/Correction.html">Correction</a>
+      
+    </li>
+  
   <li class=" " data-id="ameba/Ameba/Source/Corrector" data-name="ameba::source::corrector">
       <a href="../Ameba/Source/Corrector.html">Corrector</a>
       
@@ -1266,7 +1276,7 @@
   </h2>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L3" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L3" target="_blank">
         ameba/issue.cr
       </a>
     
@@ -1289,7 +1299,7 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28code%3AString%2Crule%3AAmeba%3A%3ARule%3A%3ABase%2Clocation%3ANil%7CCrystal%3A%3ALocation%2Cend_location%3ANil%7CCrystal%3A%3ALocation%2Cmessage%3AString%2Cstatus%3AStatus%3D%3Aenabled%2Cblock%3ASource%3A%3ACorrector-%3E%7CNil%3Dnil%2C%2A%2Ccorrected%3ABool%3Dfalse%29-class-method" class="signature"><strong>.new</strong>(code : String, rule : Ameba::Rule::Base, location : Nil | Crystal::Location, end_location : Nil | Crystal::Location, message : String, status : Status = <span class="n">:enabled</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>, *, corrected : Bool = <span class="n">false</span>)</a>
+        <a href="#new%28code%3AString%2Crule%3AAmeba%3A%3ARule%3A%3ABase%2Clocation%3ANil%7CCrystal%3A%3ALocation%2Cend_location%3ANil%7CCrystal%3A%3ALocation%2Cmessage%3AString%2Cstatus%3AStatus%3D%3Aenabled%2Cblock%3ASource%3A%3ACorrector-%3E%7CNil%3Dnil%2C%2A%2Coutcome%3AAmeba%3A%3AIssue%3A%3AOutcome%3D%3Apending%2Coriginal_message%3AString%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(code : String, rule : Ameba::Rule::Base, location : Nil | Crystal::Location, end_location : Nil | Crystal::Location, message : String, status : Status = <span class="n">:enabled</span>, block : Source::Corrector ->  | Nil = <span class="n">nil</span>, *, outcome : Ameba::Issue::Outcome = <span class="n">:pending</span>, original_message : String | Nil = <span class="n">nil</span>)</a>
         
       </li>
     
@@ -1336,9 +1346,22 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#corrected%3F%3ABool-instance-method" class="signature"><strong>#corrected?</strong> : Bool</a>
+        <a href="#corrected%3F%28%2Aargs%2C%2A%2Aoptions%29-instance-method" class="signature"><strong>#corrected?</strong>(*args, **options)</a>
         
-          <div class="summary"><p>Whether the issue has been corrected in the source.</p></div>
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#corrected%3F%28%2Aargs%2C%2A%2Aoptions%2C%26%29-instance-method" class="signature"><strong>#corrected?</strong>(*args, **options, &)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#crashed%3F%28%2Aargs%2C%2A%2Aoptions%29-instance-method" class="signature"><strong>#crashed?</strong>(*args, **options)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#crashed%3F%28%2Aargs%2C%2A%2Aoptions%2C%26%29-instance-method" class="signature"><strong>#crashed?</strong>(*args, **options, &)</a>
         
       </li>
     
@@ -1384,6 +1407,20 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#original_message%3AString-instance-method" class="signature"><strong>#original_message</strong> : String</a>
+        
+          <div class="summary"><p>The message the issue was reported with, before <code><a href="../Ameba/Issue.html#without_correction%28message%3D%40message%2C%2A%2Coutcome%3AOutcome%3D%3Apending%29%3Aself-instance-method">#without_correction</a></code> replaced it, e.g.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#outcome%3AOutcome-instance-method" class="signature"><strong>#outcome</strong> : Outcome</a>
+        
+          <div class="summary"><p>What became of the issue.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#rule%3ARule%3A%3ABase-instance-method" class="signature"><strong>#rule</strong> : Rule::Base</a>
         
           <div class="summary"><p>A rule that triggers this issue.</p></div>
@@ -1410,9 +1447,9 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#without_correction%28message%3D%40message%29%3Aself-instance-method" class="signature"><strong>#without_correction</strong>(message = @message) : <span class="k">self</span></a>
+        <a href="#without_correction%28message%3D%40message%2C%2A%2Coutcome%3AOutcome%3D%3Apending%29%3Aself-instance-method" class="signature"><strong>#without_correction</strong>(message = @message, *, outcome : Outcome = <span class="n">:pending</span>) : <span class="k">self</span></a>
         
-          <div class="summary"><p>Returns the same issue with the given <em>message</em>, but without the means of correcting it.</p></div>
+          <div class="summary"><p>Returns the same issue with the given <em>message</em> and <em>outcome</em>, but without the means of correcting it.</p></div>
         
       </li>
     
@@ -1473,18 +1510,18 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(code:String,rule:Ameba::Rule::Base,location:Nil|Crystal::Location,end_location:Nil|Crystal::Location,message:String,status:Status=:enabled,block:Source::Corrector-&gt;|Nil=nil,*,corrected:Bool=false)-class-method">
+    <div class="entry-detail" id="new(code:String,rule:Ameba::Rule::Base,location:Nil|Crystal::Location,end_location:Nil|Crystal::Location,message:String,status:Status=:enabled,block:Source::Corrector-&gt;|Nil=nil,*,outcome:Ameba::Issue::Outcome=:pending,original_message:String|Nil=nil)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(code : String, rule : <a href="../Ameba/Rule/Base.html">Ameba::Rule::Base</a>, location : Nil | <a href="../Crystal/Location.html">Crystal::Location</a>, end_location : Nil | <a href="../Crystal/Location.html">Crystal::Location</a>, message : String, status : <a href="../Ameba/Issue/Status.html">Status</a> = <span class="n">:enabled</span>, block : <a href="../Ameba/Source/Corrector.html">Source::Corrector</a> ->  | Nil = <span class="n">nil</span>, *, corrected : Bool = <span class="n">false</span>)
+        def self.<strong>new</strong>(code : String, rule : <a href="../Ameba/Rule/Base.html">Ameba::Rule::Base</a>, location : Nil | <a href="../Crystal/Location.html">Crystal::Location</a>, end_location : Nil | <a href="../Crystal/Location.html">Crystal::Location</a>, message : String, status : <a href="../Ameba/Issue/Status.html">Status</a> = <span class="n">:enabled</span>, block : <a href="../Ameba/Source/Corrector.html">Source::Corrector</a> ->  | Nil = <span class="n">nil</span>, *, outcome : <a href="../Ameba/Issue/Outcome.html">Ameba::Issue::Outcome</a> = <span class="n">:pending</span>, original_message : String | Nil = <span class="n">nil</span>)
 
-        <a class="method-permalink" href="#new%28code%3AString%2Crule%3AAmeba%3A%3ARule%3A%3ABase%2Clocation%3ANil%7CCrystal%3A%3ALocation%2Cend_location%3ANil%7CCrystal%3A%3ALocation%2Cmessage%3AString%2Cstatus%3AStatus%3D%3Aenabled%2Cblock%3ASource%3A%3ACorrector-%3E%7CNil%3Dnil%2C%2A%2Ccorrected%3ABool%3Dfalse%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28code%3AString%2Crule%3AAmeba%3A%3ARule%3A%3ABase%2Clocation%3ANil%7CCrystal%3A%3ALocation%2Cend_location%3ANil%7CCrystal%3A%3ALocation%2Cmessage%3AString%2Cstatus%3AStatus%3D%3Aenabled%2Cblock%3ASource%3A%3ACorrector-%3E%7CNil%3Dnil%2C%2A%2Coutcome%3AAmeba%3A%3AIssue%3A%3AOutcome%3D%3Apending%2Coriginal_message%3AString%7CNil%3Dnil%29-class-method">#</a>
       </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L33" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L53" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1521,7 +1558,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L55" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L76" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1542,7 +1579,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L10" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L23" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1558,7 +1595,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L50" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L71" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1574,28 +1611,71 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L40" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L61" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="corrected?:Bool-instance-method">
+    <div class="entry-detail" id="corrected?(*args,**options)-instance-method">
       <div class="signature">
         
-        def <strong>corrected?</strong> : Bool
+        def <strong>corrected?</strong>(*args, **options)
 
-        <a class="method-permalink" href="#corrected%3F%3ABool-instance-method">#</a>
+        <a class="method-permalink" href="#corrected%3F%28%2Aargs%2C%2A%2Aoptions%29-instance-method">#</a>
       </div>
-      
-        <div class="doc">
-          
-          <p>Whether the issue has been corrected in the source.</p>
-        </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L28" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L50" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="corrected?(*args,**options,&amp;)-instance-method">
+      <div class="signature">
+        
+        def <strong>corrected?</strong>(*args, **options, &)
+
+        <a class="method-permalink" href="#corrected%3F%28%2Aargs%2C%2A%2Aoptions%2C%26%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L50" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="crashed?(*args,**options)-instance-method">
+      <div class="signature">
+        
+        def <strong>crashed?</strong>(*args, **options)
+
+        <a class="method-permalink" href="#crashed%3F%28%2Aargs%2C%2A%2Aoptions%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L50" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="crashed?(*args,**options,&amp;)-instance-method">
+      <div class="signature">
+        
+        def <strong>crashed?</strong>(*args, **options, &)
+
+        <a class="method-permalink" href="#crashed%3F%28%2Aargs%2C%2A%2Aoptions%2C%26%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L50" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1611,7 +1691,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L30" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L47" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1627,7 +1707,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L30" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L47" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1643,7 +1723,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L30" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L47" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1659,7 +1739,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L30" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L47" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1680,7 +1760,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L19" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L32" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1701,7 +1781,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L16" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L29" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1722,7 +1802,50 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L22" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L35" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="original_message:String-instance-method">
+      <div class="signature">
+        
+        def <strong>original_message</strong> : String
+
+        <a class="method-permalink" href="#original_message%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The message the issue was reported with, before <code><a href="../Ameba/Issue.html#without_correction%28message%3D%40message%2C%2A%2Coutcome%3AOutcome%3D%3Apending%29%3Aself-instance-method">#without_correction</a></code>
+replaced it, e.g. adding why the correction got dropped.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L39" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="outcome:Outcome-instance-method">
+      <div class="signature">
+        
+        def <strong>outcome</strong> : <a href="../Ameba/Issue/Outcome.html">Outcome</a>
+
+        <a class="method-permalink" href="#outcome%3AOutcome-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>What became of the issue.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L45" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1743,7 +1866,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L13" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1764,7 +1887,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L42" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1780,7 +1903,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L36" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L57" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1802,29 +1925,29 @@ which is to say it's neither disabled nor corrected.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L46" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L67" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="without_correction(message=@message):self-instance-method">
+    <div class="entry-detail" id="without_correction(message=@message,*,outcome:Outcome=:pending):self-instance-method">
       <div class="signature">
         
-        def <strong>without_correction</strong>(message = @message) : <span class="k">self</span>
+        def <strong>without_correction</strong>(message = @message, *, outcome : <a href="../Ameba/Issue/Outcome.html">Outcome</a> = <span class="n">:pending</span>) : <span class="k">self</span>
 
-        <a class="method-permalink" href="#without_correction%28message%3D%40message%29%3Aself-instance-method">#</a>
+        <a class="method-permalink" href="#without_correction%28message%3D%40message%2C%2A%2Coutcome%3AOutcome%3D%3Apending%29%3Aself-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Returns the same issue with the given <em>message</em>, but without the means
-of correcting it.</p>
+          <p>Returns the same issue with the given <em>message</em> and <em>outcome</em>, but without
+the means of correcting it. Its <code><a href="../Ameba/Issue.html#original_message%3AString-instance-method">#original_message</a></code> stays the same.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/f94ddd0/src/ameba/issue.cr#L61" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/35e1293/src/ameba/issue.cr#L82" target="_blank">View source</a>]
         
       </div>
     </div>
