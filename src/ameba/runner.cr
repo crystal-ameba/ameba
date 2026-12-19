@@ -291,6 +291,7 @@ module Ameba
           issue.location.try(&.column_number) || 0,
         }
       end
+      source.clear_tokens
       @formatter.source_finished(source)
     end
 

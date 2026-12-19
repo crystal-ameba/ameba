@@ -49,6 +49,9 @@ module Ameba::Rule::Style
     MSG_UNTIL = "Until statement using `false` literal as condition"
 
     def test(source)
+      # Building the scopes is costly, while endless loops are rare
+      return unless EndlessLoopFinder.new(source.ast).found?
+
       AST::ScopeVisitor.new(self, source)
     end
 
@@ -89,6 +92,23 @@ module Ameba::Rule::Style
           !(ref_location = ref.location) || ref_location > end_location
         end
       end
+    end
+  end
+
+  private class EndlessLoopFinder < Crystal::Visitor
+    getter? found = false
+
+    def initialize(node)
+      node.accept(self)
+    end
+
+    def visit(node : Crystal::While | Crystal::Until)
+      @found ||= AST::Util.endless_loop_condition?(node)
+      !@found
+    end
+
+    def visit(node : Crystal::ASTNode)
+      !@found
     end
   end
 

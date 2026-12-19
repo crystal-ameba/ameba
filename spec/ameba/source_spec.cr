@@ -38,6 +38,37 @@ module Ameba
       end
     end
 
+    describe "#tokens" do
+      it "returns the tokens of the code" do
+        source = Source.new(%(foo "bar"))
+        source.tokens.map(&.type.to_s).should eq %w[
+          IDENT SPACE DELIMITER_START STRING DELIMITER_END EOF
+        ]
+      end
+
+      it "returns the tokens up to the first syntax error" do
+        source = Source.new(%(foo "\\u{zz}"))
+        source.tokens.map(&.type.to_s).should eq %w[IDENT SPACE DELIMITER_START]
+      end
+
+      it "caches the tokens until they're cleared" do
+        source = Source.new("foo")
+        tokens = source.tokens
+        source.tokens.should be tokens
+
+        source.clear_tokens
+        source.tokens.should_not be tokens
+      end
+
+      it "drops the tokens once the code changes" do
+        source = Source.new("foo")
+        source.tokens.first.value.should eq "foo"
+
+        source.revert_to("bar")
+        source.tokens.first.value.should eq "bar"
+      end
+    end
+
     describe "#pos" do
       it "works" do
         source = Source.new <<-CRYSTAL
