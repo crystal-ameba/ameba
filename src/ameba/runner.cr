@@ -10,23 +10,6 @@ module Ameba
   # runner.run.success? # => true or false
   # ```
   class Runner
-    # An error indicating that the inspection loop got stuck correcting
-    # issues back and forth. It isn't raised anymore, as such a loop gets
-    # reported as an issue on the affected source.
-    @[Deprecated("Infinite correction loops are reported as issues instead")]
-    class InfiniteCorrectionLoopError < RuntimeError
-      def initialize(path, issues_by_iteration, loop_start = -1)
-        root_cause =
-          issues_by_iteration[loop_start..-1]
-            .join(" -> ", &.map(&.rule.name).uniq!.join(", "))
-
-        message =
-          "Infinite loop in #{path} caused by #{root_cause}"
-
-        super message
-      end
-    end
-
     # Keeps the crashes found on a source across the inspection passes,
     # as the corrections might remove their cause.
     private class CrashLog
