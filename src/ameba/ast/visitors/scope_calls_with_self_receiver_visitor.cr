@@ -8,6 +8,8 @@ module Ameba::AST
     # (i.e. via `is_a?`, `responds_to?`, `nil?` or `case self`).
     getter self_narrowing_scopes = Set(AST::Scope).new
 
+    @op_assign_target : Crystal::ASTNode?
+
     def initialize(rule, source)
       @current_scope = AST::Scope.new(source.ast) # top level scope
 
@@ -67,8 +69,14 @@ module Ameba::AST
       true
     end
 
+    def visit(node : Crystal::OpAssign)
+      @op_assign_target = node.target
+      super
+    end
+
     def visit(node : Crystal::Call)
-      if (obj = node.obj).is_a?(Crystal::Var) && obj.name == "self"
+      # The receiver is required when assigning, i.e. in `self.foo += 1`
+      if self_var?(node.obj) && !node.same?(@op_assign_target)
         calls = @scope_call_queue[@current_scope] ||= [] of Crystal::Call
         calls << node
       end
