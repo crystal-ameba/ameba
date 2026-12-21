@@ -74,6 +74,7 @@ module Ameba
     source.add_issue(DummyRule.new, {1, 2}, {1, 2}, "left one") { |_| }
   end
 
+  # Deprecated Rule which does nothing.
   @[Rule::Deprecated("This rule is deprecated")]
   class DeprecatedRule < Rule::Base
     properties do
