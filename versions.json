@@ -6,6 +6,11 @@
       "released": false
     },
     {
+      "name": "1.7.1",
+      "url": "/api/1.7.1/",
+      "released": true
+    },
+    {
       "name": "1.7.0",
       "url": "/api/1.7.0/",
       "released": true
