@@ -1124,18 +1124,8 @@
       
     </li>
   
-  <li class="parent " data-id="ameba/Ameba/Runner" data-name="ameba::runner">
+  <li class=" " data-id="ameba/Ameba/Runner" data-name="ameba::runner">
       <a href="Ameba/Runner.html">Runner</a>
-      
-        <ul>
-  
-  <li class=" " data-id="ameba/Ameba/Runner/InfiniteCorrectionLoopError" data-name="ameba::runner::infinitecorrectionlooperror">
-      <a href="Ameba/Runner/InfiniteCorrectionLoopError.html">InfiniteCorrectionLoopError</a>
-      
-    </li>
-  
-</ul>
-
       
     </li>
   
@@ -1334,7 +1324,8 @@ Finished in 389.45 milliseconds
 | ----- | ------- |
 | <code>0</code>   | No issues left, including when <code>--fix</code> corrected all of them |
 | <code>1</code>   | Some issues are left |
-| <code>255</code> | A rule or a correction raised an exception, corrections got stuck in an infinite loop, or a file couldn't be read or written. Any of these is reported as an issue, and the other rules and files were processed as usual. Also used if the run was aborted, e.g. because of an invalid configuration |</p>
+| <code>2</code>   | A rule or a correction raised an exception, corrections got stuck in an infinite loop, or a file couldn't be read or written. Any of these is reported as an issue, and the other rules and files were processed as usual |
+| <code>255</code> | The run was aborted, e.g. because of an invalid configuration |</p>
 <h3><a id="explain-issues" class="anchor" href="#explain-issues">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
