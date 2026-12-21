@@ -58,6 +58,7 @@ module Ameba::Rule::Style
       #        block  arg  body
       # ```
       return unless (block = node.block) && (arg = single_block_arg(block))
+      return if short_block?(block, source.lines)
 
       # we filter out the blocks that are of call type - `i.to_i64.odd?`
       return unless (body = block.body).is_a?(Crystal::Call)
