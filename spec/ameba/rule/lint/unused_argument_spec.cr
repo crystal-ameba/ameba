@@ -267,6 +267,22 @@ module Ameba::Rule::Lint
           CRYSTAL
       end
 
+      it "reports if variable is not referenced by a call to a global method" do
+        expect_issue subject, <<-CRYSTAL
+          class Bar < Foo
+            def method(foo)
+                     # ^^^ error: Unused argument `foo`. [...]
+              ::super
+            end
+
+            def other_method(foo)
+                           # ^^^ error: Unused argument `foo`. [...]
+              ::previous_def
+            end
+          end
+          CRYSTAL
+      end
+
       it "reports if variable is not referenced implicitly by super" do
         source = expect_issue subject, <<-CRYSTAL
           class Bar < Foo

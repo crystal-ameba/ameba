@@ -157,9 +157,10 @@ module Ameba::AST
     end
 
     # Returns `true` if the *node* implicitly forwards the arguments
-    # of the enclosing method, i.e. `super`, but not `super()`.
+    # of the enclosing method, i.e. `super`, but not `super()` or `::super`,
+    # the latter being a regular call to a global method.
     private def special_node?(node)
-      node.name.in?(SPECIAL_NODE_NAMES) &&
+      node.name.in?(SPECIAL_NODE_NAMES) && !node.global? &&
         node.args.empty? && !node.has_parentheses?
     end
 
