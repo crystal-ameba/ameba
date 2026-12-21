@@ -98,10 +98,7 @@ module Ameba::Rule::Performance
       return unless block = map_call.block_arg || map_call.block
       return unless block_location = block.location
 
-      # short blocks (`&.foo`) have no end location of their own
-      short_block = map_call.block if block_arg
-      return unless block_end_location =
-                      short_block ? short_block.body.end_location : block.end_location
+      return unless block_end_location = block.end_location
 
       count_end_pos = source.pos(count_end_location, end: true)
       block_pos = source.pos(block_location)
@@ -111,8 +108,8 @@ module Ameba::Rule::Performance
       return if code_around?(source, {count, block},
                   count_end_pos...block_pos, block_end_pos...end_pos)
 
-      if short_block
-        # the short block body's end location can stop short of the block's
+      if block_arg && map_call.block
+        # the short block's end location can stop short of its
         # actual end (e.g. `&.foo=(42)` ends at `42`), so extend it up to
         # the closing parenthesis of the `map` call
         return unless block_end_pos = short_block_end_pos(source, map_call, block_end_pos)
@@ -144,15 +141,15 @@ module Ameba::Rule::Performance
     # Returns the position right after the last character of the short block,
     # passed within the parentheses of the `map` call, the trailing whitespace
     # and line continuations (`\`) before the closing parenthesis excluded.
-    private def short_block_end_pos(source, map_call, body_end_pos) : Int32?
+    private def short_block_end_pos(source, map_call, block_end_pos) : Int32?
       return unless map_end_location = map_call.end_location
 
       map_end_pos = source.pos(map_end_location)
-      return unless map_end_pos >= body_end_pos
+      return unless map_end_pos >= block_end_pos
       return unless source.code[map_end_pos]? == ')'
 
-      body_end_pos +
-        source.code[body_end_pos...map_end_pos].rstrip(" \t\r\n\\").size
+      block_end_pos +
+        source.code[block_end_pos...map_end_pos].rstrip(" \t\r\n\\").size
     end
 
     # Returns `true` if the block is passed as an argument

@@ -445,11 +445,8 @@ module Ameba::AST::Util
   # Returns `true` if *node* represents a short block version (`&.foo?`).
   def short_block?(node, code_lines)
     return false unless node.is_a?(Crystal::Block)
-    return false unless location = node.location
-    return false unless end_location = node.body.end_location
 
-    !!source_between(location, end_location, code_lines)
-      .try(&.starts_with?("&."))
+    !!node_source(node, code_lines).try(&.starts_with?("&."))
   end
 
   # Returns `true` if *node* is a call with a short block version (`&.foo?`).

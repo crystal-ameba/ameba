@@ -175,10 +175,8 @@ module Ameba::Rule::Style
 
     private def short_block_code(source, node : Crystal::Call)
       return unless block = node.block
-      return unless block_location = block.location
-      return unless block_end_location = block.body.end_location
 
-      block_code = source_between(block_location, block_end_location, source.lines)
+      block_code = node_source(block, source.lines)
       block_code if block_code.try(&.starts_with?("&."))
     end
 
