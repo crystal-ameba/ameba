@@ -4,15 +4,27 @@ private class DocFinder < Crystal::Visitor
   getter type_name : String
   getter doc : String?
 
+  @annotation : Crystal::Annotation?
+
   def initialize(nodes, @type_name)
     nodes.accept(self)
+  end
+
+  # Doc comment preceding the annotations is attached to the first one of them,
+  # not to the annotated type.
+  def visit(node : Crystal::Annotation)
+    @annotation ||= node
+    false
   end
 
   def visit(node : Crystal::ASTNode)
     return false if @doc
 
+    # Annotations apply only to the node directly following them
+    first_annotation, @annotation = @annotation, nil
+
     if node.responds_to?(:name) && (name = node.name).is_a?(Crystal::Path)
-      @doc = node.doc if name.names.last? == @type_name
+      @doc = node.doc || first_annotation.try(&.doc) if name.names.last? == @type_name
     end
 
     true

@@ -90,6 +90,10 @@ module Ameba::Rule
       it "returns the parsed rule doc" do
         DummyRule.parsed_doc.should eq "Dummy Rule which does nothing."
       end
+
+      it "returns the parsed rule doc preceding an annotation" do
+        DeprecatedRule.parsed_doc.should eq "Deprecated Rule which does nothing."
+      end
     end
 
     describe "#==" do
