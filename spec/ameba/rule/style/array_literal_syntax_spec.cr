@@ -4,13 +4,15 @@ module Ameba::Rule::Style
   describe ArrayLiteralSyntax do
     subject = ArrayLiteralSyntax.new
 
-    it "reports without a correction if the type ends with a closing parenthesis left out of the node" do
+    it "corrects a type ending with a closing parenthesis" do
       source = expect_issue subject, <<-CRYSTAL
         a = [] of (Foo ->)
-          # ^^^^^^^^^^^^^ error: Use `Array((Foo ->)).new` for creating an empty array
+          # ^^^^^^^^^^^^^^ error: Use `Array((Foo ->)).new` for creating an empty array
         CRYSTAL
 
-      expect_no_corrections source
+      expect_correction source, <<-CRYSTAL
+        a = Array((Foo ->)).new
+        CRYSTAL
     end
 
     it "passes for an array literal with elements" do
