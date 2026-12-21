@@ -59,6 +59,17 @@ module Ameba
         source.@tokens.should be_nil
       end
 
+      it "skips performance rules for the spec files" do
+        rules = [Rule::Performance::SizeAfterFilter.new] of Rule::Base
+        code = "[1, 2, 3].select(&.even?).size"
+
+        source = Source.new(code, "source.cr")
+        Runner.new(rules, [source], formatter, default_severity).run.success?.should be_false
+
+        source = Source.new(code, "source_spec.cr")
+        Runner.new(rules, [source], formatter, default_severity).run.success?.should be_true
+      end
+
       it "checks accordingly to the rule #since_version" do
         rules = [VersionedRule.new] of Rule::Base
         source = Source.new(path: "source.cr")
