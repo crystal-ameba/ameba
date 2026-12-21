@@ -51,7 +51,6 @@ module Ameba::Rule::Lint
       issue_for(rescue_body, MSG, prefer_name_location: true) do |corrector|
         next unless node_source = node_source(node.body, source.lines)
 
-        # https://github.com/crystal-lang/crystal/pull/17426
         replacement =
           if ensure_node = node.ensure
             ensure_node_source = node_source(ensure_node, source.lines)
