@@ -25,7 +25,7 @@ make # builds the binary into bin/ameba
 ```
 
 > [!NOTE]
-> Ameba uses [Crystal](https://crystal-lang.org) (≥ 1.19)
+> Ameba uses [Crystal](https://crystal-lang.org) (≥ 1.23)
 > and [Shards](https://github.com/crystal-lang/shards).
 > Make sure both are installed.
 
