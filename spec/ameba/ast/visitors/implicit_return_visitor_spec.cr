@@ -593,7 +593,6 @@ module Ameba::AST
           end
           CRYSTAL
 
-        # ameba:disable Performance/AnyInsteadOfPresent
         rule.macro_flags.any?.should be_true
         has_unused_expression?(rule, "foo").should be_true
       end
@@ -619,7 +618,6 @@ module Ameba::AST
           {% foo %}
           CRYSTAL
 
-        # ameba:disable Performance/AnyInsteadOfPresent
         rule.macro_flags.any?.should be_true
       end
 

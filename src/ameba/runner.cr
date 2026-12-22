@@ -371,7 +371,7 @@ module Ameba
           next
         end
         # Whether its directives are needed is unknown if the rule hasn't finished
-        if report_exception(crashes, rule) { rule.test(source) }
+        if report_exception(crashes, rule) { rule.catch(source) }
           excluded_rules << rule.name
         end
       end
