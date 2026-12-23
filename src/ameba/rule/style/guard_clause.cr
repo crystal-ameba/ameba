@@ -106,13 +106,13 @@ module Ameba::Rule::Style
       report_issue(source, node, "return", opposite_keyword(node))
     end
 
-    private def report_issue(source, node, scope_exiting_keyword, conditional_keyword)
+    private def report_issue(source, node, guard_code, conditional_keyword)
       return unless keyword_loc = node.location
       return unless cond_code = node_source(node.cond, source.lines)
 
       keyword_end_loc = keyword_loc.adjust(column_number: keyword(node).size - 1)
 
-      example = "#{scope_exiting_keyword} #{conditional_keyword} #{cond_code}"
+      example = "#{guard_code} #{conditional_keyword} #{cond_code}"
       # TODO: check if example is too long for single line
 
       if node.else.is_a?(Crystal::Nop)
@@ -121,7 +121,7 @@ module Ameba::Rule::Style
         end_loc = end_end_loc.adjust(column_number: {{ 1 - "end".size }})
 
         issue_for(keyword_loc, keyword_end_loc, MSG % example) do |corrector|
-          replacement = "#{scope_exiting_keyword} #{conditional_keyword}"
+          replacement = "#{guard_code} #{conditional_keyword}"
 
           corrector.replace(keyword_loc, keyword_end_loc, replacement)
           corrector.remove(end_loc, end_end_loc)
