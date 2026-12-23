@@ -12,7 +12,7 @@ module Ameba::Rule::Metrics
   # ```
   class ParameterLists < Base
     properties do
-      since_version "1.7.1"
+      since_version "1.8.0"
       description "Disallows methods with a parameter list count higher than `MaxParameters`"
       enabled false
       max_parameters 4
