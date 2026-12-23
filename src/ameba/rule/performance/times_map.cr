@@ -56,7 +56,7 @@ module Ameba::Rule::Performance
 
       message = (block_arg ? MSG_BLOCK_ARG : MSG) % single_line(count, count_code)
 
-      if count_code && (block_code = block_code(source, count, map_call, end_location, block_arg))
+      if count_code && (block_code = block_code(source, count, map_call, end_location))
         corrected_code =
           if block_arg
             "Array.new(%s, %s)" % {count_code, block_code}
@@ -93,11 +93,10 @@ module Ameba::Rule::Performance
 
     # Returns the original code of the `map` block, or `nil` if moving it
     # would lose the code around it (comments or heredoc bodies).
-    private def block_code(source, count, map_call, end_location, block_arg) : String?
+    private def block_code(source, count, map_call, end_location) : String?
       return unless count_end_location = count.end_location
       return unless block = map_call.block_arg || map_call.block
       return unless block_location = block.location
-
       return unless block_end_location = block.end_location
 
       count_end_pos = source.pos(count_end_location, end: true)
@@ -107,13 +106,6 @@ module Ameba::Rule::Performance
 
       return if code_around?(source, {count, block},
                   count_end_pos...block_pos, block_end_pos...end_pos)
-
-      if block_arg && map_call.block
-        # the short block's end location can stop short of its
-        # actual end (e.g. `&.foo=(42)` ends at `42`), so extend it up to
-        # the closing parenthesis of the `map` call
-        return unless block_end_pos = short_block_end_pos(source, map_call, block_end_pos)
-      end
 
       code = source.code[block_pos...block_end_pos]
       map_call.block_arg ? "&#{code}" : code
@@ -136,20 +128,6 @@ module Ameba::Rule::Performance
       finder = HeredocBodyFinder.new(source, ranges)
       nodes.each(&.accept(finder))
       finder.found?
-    end
-
-    # Returns the position right after the last character of the short block,
-    # passed within the parentheses of the `map` call, the trailing whitespace
-    # and line continuations (`\`) before the closing parenthesis excluded.
-    private def short_block_end_pos(source, map_call, block_end_pos) : Int32?
-      return unless map_end_location = map_call.end_location
-
-      map_end_pos = source.pos(map_end_location)
-      return unless map_end_pos >= block_end_pos
-      return unless source.code[map_end_pos]? == ')'
-
-      block_end_pos +
-        source.code[block_end_pos...map_end_pos].rstrip(" \t\r\n\\").size
     end
 
     # Returns `true` if the block is passed as an argument
