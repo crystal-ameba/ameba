@@ -24,10 +24,12 @@ module Ameba::AST::Util
   def control_exp_code(node : Crystal::ControlExpression, code_lines, *, operand = false)
     return unless exp = node.exp
     return unless exp_code = control_exp_value_code(exp, code_lines)
-    return unless control_exp_replaceable?(node, code_lines)
+
+    parenthesized = control_exp_parenthesized?(node, code_lines)
+    return if parenthesized && !parenthesized_control_exp_replaceable?(node, exp, code_lines, exp_code)
 
     return exp_code if binds_tightly?(exp)
-    return exp_code unless operand || control_exp_parenthesized?(node, code_lines)
+    return exp_code unless operand || parenthesized
 
     # The terminator of a heredoc has to stay on its own line
     "(#{exp_code})" unless exp_code.includes?("<<-")
@@ -105,10 +107,15 @@ module Ameba::AST::Util
   def control_exp_replaceable?(node : Crystal::ControlExpression, code_lines) : Bool
     return false unless exp = node.exp
     return true unless control_exp_parenthesized?(node, code_lines)
+
+    parenthesized_control_exp_replaceable?(node, exp, code_lines, node_source(exp, code_lines))
+  end
+
+  private def parenthesized_control_exp_replaceable?(node, exp, code_lines, exp_code) : Bool
     return false unless end_location = node.end_location
 
     # The terminator of a heredoc has to stay on its own line
-    return false if node_source(exp, code_lines).try(&.includes?("<<-"))
+    return false if exp_code.try(&.includes?("<<-"))
 
     following_char = code_lines[end_location.line_number - 1]?
     following_char = following_char.try(&.[end_location.column_number]?)
