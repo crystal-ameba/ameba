@@ -193,7 +193,7 @@ module Ameba::Rule::Typing
         it "fails if a block parameter without a name doesn't have a type restriction" do
           expect_issue rule, <<-CRYSTAL
             def foo(&)
-                   # ^ error: Method parameter should have a type restriction
+                  # ^ error: Method parameter should have a type restriction
             end
             CRYSTAL
         end
