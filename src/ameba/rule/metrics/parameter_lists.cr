@@ -4,7 +4,7 @@ module Ameba::Rule::Metrics
   #
   # YAML configuration example:
   #
-  # ```
+  # ```yaml
   # Metrics/ParameterLists:
   #   Enabled: true
   #   MaxParameters: 4
@@ -29,11 +29,14 @@ module Ameba::Rule::Metrics
       optional_parameters = node.args.count { |arg| !arg.default_value.nil? }
 
       if total_parameters > max_parameters
-        issue_for(node, MSG % {total_parameters, max_parameters})
+        issue_for(node.args.last, MSG % {total_parameters, max_parameters})
       end
 
       if optional_parameters > max_optional_parameters
-        issue_for(node, OPTIONAL_MSG % {optional_parameters, max_optional_parameters})
+        arg = node.args.reverse_each.find { |a| !a.default_value.nil? }
+        return unless arg
+
+        issue_for(arg, OPTIONAL_MSG % {optional_parameters, max_optional_parameters})
       end
     end
   end

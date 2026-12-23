@@ -21,15 +21,15 @@ module Ameba::Rule::Metrics
     it "reports an issue for methods exceeding the maximum number of parameters" do
       expect_issue subject, <<-CRYSTAL
         def foo(a, b, c, d, e)
-        # ^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [5/4]
+                          # ^ error: Parameter count too high [5/4]
         end
 
         def bar(a, b, c, d, e, f)
-        # ^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [6/4]
+                             # ^ error: Parameter count too high [6/4]
         end
 
         def baz(a, b, c, d, e, f, g)
-        # ^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [7/4]
+                                # ^ error: Parameter count too high [7/4]
         end
         CRYSTAL
     end
@@ -47,7 +47,7 @@ module Ameba::Rule::Metrics
 
       expect_issue rule, <<-CRYSTAL
         def foo(a = 1, b = 2, c = nil)
-        # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Optional parameter count too high [3/2]
+                            # ^ error: Optional parameter count too high [3/2]
         end
         CRYSTAL
     end
@@ -80,8 +80,8 @@ module Ameba::Rule::Metrics
 
       expect_issue rule, <<-CRYSTAL
         def foo(a, b = 1, c = 2, d = 3)
-        # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [4/3]
-        # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Optional parameter count too high [3/1]
+                               # ^ error: Parameter count too high [4/3]
+                               # ^ error: Optional parameter count too high [3/1]
         end
         CRYSTAL
     end
@@ -92,7 +92,7 @@ module Ameba::Rule::Metrics
 
       expect_issue rule, <<-CRYSTAL
         def hello(a, b, c)
-        # ^^^^^^^^^^^^^^^^ error: Parameter count too high [3/2]
+                      # ^ error: Parameter count too high [3/2]
         end
         CRYSTAL
     end
