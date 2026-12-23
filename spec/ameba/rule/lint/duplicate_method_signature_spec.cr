@@ -54,6 +54,21 @@ module Ameba::Rule::Lint
         CRYSTAL
     end
 
+    it "reports if there are duplicate methods with `::previous_def`" do
+      expect_issue subject, <<-CRYSTAL
+        class Foo
+          def foo
+            42
+          end
+
+          def foo
+        # ^^^^^^^ error: Duplicate method signature detected
+            ::previous_def
+          end
+        end
+        CRYSTAL
+    end
+
     it "reports if there are multiple duplicate methods" do
       expect_issue subject, <<-CRYSTAL
         class Foo

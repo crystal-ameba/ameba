@@ -491,7 +491,9 @@ module Ameba::AST
 
       # Bare `super` and `previous_def` (without parentheses) implicitly
       # forward all method arguments, making each argument live.
-      if node.name.in?("super", "previous_def") && !node.has_parentheses? && node.args.empty?
+      # NOTE: `::super` and `::previous_def` are regular calls to global methods.
+      if node.name.in?("super", "previous_def") && !node.global? &&
+         !node.has_parentheses? && node.args.empty?
         @scope.arguments.each do |arg|
           live = add_to_live_set(arg.name, live)
         end

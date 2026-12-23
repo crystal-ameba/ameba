@@ -131,6 +131,22 @@ module Ameba::Rule::Lint
         CRYSTAL
     end
 
+    it "reports if variable is not used by a call to a global method" do
+      expect_issue subject, <<-CRYSTAL
+        def foo(bar)
+          bar = 1
+        # ^^^ error: Useless assignment to variable `bar`
+          ::super
+        end
+
+        def baz(bar)
+          bar = 1
+        # ^^^ error: Useless assignment to variable `bar`
+          ::previous_def
+        end
+        CRYSTAL
+    end
+
     it "does not report if variable is used by bare super in a block" do
       expect_no_issues subject, <<-CRYSTAL
         def foo(bar)
