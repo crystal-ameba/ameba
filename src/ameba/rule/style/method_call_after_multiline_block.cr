@@ -43,7 +43,7 @@ module Ameba::Rule::Style
       return unless location = block.location
       return unless end_location = block.end_location
       return if location.same_line?(end_location)
-      return if source.code[source.pos(location)]? == '{'
+      return unless source.code[source.pos(location), 2]? == "do"
 
       issue_for(name_location_or(node), MSG)
     end

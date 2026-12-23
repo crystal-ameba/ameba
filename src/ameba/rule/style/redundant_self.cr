@@ -83,9 +83,6 @@ module Ameba::Rule::Style
     def test(source, node : Crystal::Call, scope : AST::Scope)
       return if setter_method?(node) || operator_method?(node)
 
-      # Guard against auto-expanded `OpAssign` nodes, i.e.
-      # `self.a += b` is expanded to `self.a = self.a + b`.
-      return unless node.location && node.end_location
       return unless (obj = node.obj).is_a?(Crystal::Var)
 
       name = node.name

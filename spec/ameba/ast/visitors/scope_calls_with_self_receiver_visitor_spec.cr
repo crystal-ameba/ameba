@@ -54,6 +54,19 @@ module Ameba::AST
       calls.last.name.should eq "bar"
     end
 
+    it "skips the targets of operator assigns" do
+      rule = SelfCallsRule.new
+      visitor = ScopeCallsWithSelfReceiverVisitor.new rule, Source.new <<-CRYSTAL
+        def method
+          self.foo += self.bar
+          self[self.baz] ||= self.bat
+        end
+        CRYSTAL
+
+      _, calls = visitor.scope_call_queue.first
+      calls.map(&.name).should eq %w[bar baz bat]
+    end
+
     it "creates a scope for the proc" do
       rule = SelfCallsRule.new
       visitor = ScopeCallsWithSelfReceiverVisitor.new rule, Source.new <<-CRYSTAL

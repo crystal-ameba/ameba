@@ -70,43 +70,22 @@ module Ameba::Rule::Typing
     end
 
     it "fails if a public method external parameter doesn't have a type restriction" do
-      # https://github.com/crystal-lang/crystal/pull/17721
-      {% if compare_versions(Crystal::VERSION, "1.23.0-dev") >= 0 %}
-        expect_issue subject, <<-CRYSTAL
-          def foo(bar, ext baz)
-                # ^^^ error: Method parameter should have a type restriction
-                         # ^^^ error: Method parameter should have a type restriction
-          end
-          CRYSTAL
-      {% else %}
-        expect_issue subject, <<-CRYSTAL
-          def foo(bar, ext baz)
-                # ^^^ error: Method parameter should have a type restriction
-                     # ^^^ error: Method parameter should have a type restriction
-          end
-          CRYSTAL
-      {% end %}
+      expect_issue subject, <<-CRYSTAL
+        def foo(bar, ext baz)
+              # ^^^ error: Method parameter should have a type restriction
+                       # ^^^ error: Method parameter should have a type restriction
+        end
+        CRYSTAL
     end
 
     it "fails if a public method instance/class variable parameter doesn't have a type restriction" do
-      # https://github.com/crystal-lang/crystal/pull/17896
-      {% if compare_versions(Crystal::VERSION, "1.23.0-dev") >= 0 %}
-        expect_issue subject, <<-CRYSTAL
-          def foo(@bar, ext @baz, @@qux)
-                 # ^^^ error: Method parameter should have a type restriction
-                           # ^^^ error: Method parameter should have a type restriction
-                                  # ^^^ error: Method parameter should have a type restriction
-          end
-          CRYSTAL
-      {% else %}
-        expect_issue subject, <<-CRYSTAL
-          def foo(@bar, ext @baz, @@qux)
-                # ^^^ error: Method parameter should have a type restriction
-                      # ^^^ error: Method parameter should have a type restriction
+      expect_issue subject, <<-CRYSTAL
+        def foo(@bar, ext @baz, @@qux)
+               # ^^^ error: Method parameter should have a type restriction
+                         # ^^^ error: Method parameter should have a type restriction
                                 # ^^^ error: Method parameter should have a type restriction
-          end
-          CRYSTAL
-      {% end %}
+        end
+        CRYSTAL
     end
 
     it "passes if a method parameter with a default value doesn't have a type restriction" do
@@ -214,7 +193,7 @@ module Ameba::Rule::Typing
         it "fails if a block parameter without a name doesn't have a type restriction" do
           expect_issue rule, <<-CRYSTAL
             def foo(&)
-                   # ^ error: Method parameter should have a type restriction
+                  # ^ error: Method parameter should have a type restriction
             end
             CRYSTAL
         end

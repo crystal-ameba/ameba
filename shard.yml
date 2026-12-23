@@ -11,6 +11,6 @@ targets:
   json-schema-builder:
     main: src/json-schema-builder.cr
 
-crystal: ~> 1.19
+crystal: ~> 1.23
 
 license: MIT

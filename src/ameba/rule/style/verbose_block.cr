@@ -58,6 +58,7 @@ module Ameba::Rule::Style
       #        block  arg  body
       # ```
       return unless (block = node.block) && (arg = single_block_arg(block))
+      return if short_block?(block, source.lines)
 
       # we filter out the blocks that are of call type - `i.to_i64.odd?`
       return unless (body = block.body).is_a?(Crystal::Call)
@@ -174,10 +175,8 @@ module Ameba::Rule::Style
 
     private def short_block_code(source, node : Crystal::Call)
       return unless block = node.block
-      return unless block_location = block.location
-      return unless block_end_location = block.body.end_location
 
-      block_code = source_between(block_location, block_end_location, source.lines)
+      block_code = node_source(block, source.lines)
       block_code if block_code.try(&.starts_with?("&."))
     end
 

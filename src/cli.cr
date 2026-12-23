@@ -1,6 +1,6 @@
 require "./ameba/cli/cmd"
 
-{% if Fiber.has_constant?(:ExecutionContext) %}
+{% unless flag?(:without_mt) %}
   Fiber::ExecutionContext
     .default
     .resize(Fiber::ExecutionContext.default_workers_count)

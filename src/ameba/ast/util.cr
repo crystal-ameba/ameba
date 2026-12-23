@@ -208,14 +208,6 @@ module Ameba::AST::Util
     node_lines.join('\n')
   end
 
-  # Returns `true` if the source of the node has as many
-  # opening parentheses as closing ones, `false` otherwise.
-  def balanced_parentheses?(node, code_lines) : Bool
-    return false unless code = node_source(node, code_lines)
-
-    code.count('(') == code.count(')')
-  end
-
   # Returns `true` if node is a flow command, `false` otherwise.
   # Node represents a flow command if it is a control expression,
   # or special call node that interrupts execution (i.e. raise, exit, abort).
@@ -453,11 +445,8 @@ module Ameba::AST::Util
   # Returns `true` if *node* represents a short block version (`&.foo?`).
   def short_block?(node, code_lines)
     return false unless node.is_a?(Crystal::Block)
-    return false unless location = node.location
-    return false unless end_location = node.body.end_location
 
-    !!source_between(location, end_location, code_lines)
-      .try(&.starts_with?("&."))
+    !!node_source(node, code_lines).try(&.starts_with?("&."))
   end
 
   # Returns `true` if *node* is a call with a short block version (`&.foo?`).
@@ -527,28 +516,10 @@ module Ameba::AST::Util
     name.location
   end
 
-  # Returns zero if *node* does not contain a name.
-  def name_size(node)
-    unless (size = node.name_size).zero?
-      return size
-    end
-
-    return 0 unless node.responds_to?(:name) && (name = node.name)
-
-    case name
-    when Crystal::ASTNode     then name.name_size
-    when Crystal::Token::Kind then name.to_s.size # Crystal::MagicConstant
-    else                           name.size
-    end
-  end
-
   # Returns `nil` if *node* does not contain a name.
-  #
-  # NOTE: Use this instead of `Crystal::Call#name_end_location` to avoid an
-  #       off-by-one error.
   def name_end_location(node)
     return unless loc = name_location(node)
-    return if (size = name_size(node)).zero?
+    return if (size = node.name_size).zero?
 
     loc.adjust(column_number: size - 1)
   end

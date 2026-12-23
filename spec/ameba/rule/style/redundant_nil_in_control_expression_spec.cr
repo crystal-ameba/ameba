@@ -50,6 +50,17 @@ module Ameba::Rule::Style
         CRYSTAL
     end
 
+    it "preserves the parentheses surrounding a control expression" do
+      source = expect_issue subject, <<-CRYSTAL
+        (return(nil)) if empty?
+              # ^^^ error: Redundant `nil` detected
+        CRYSTAL
+
+      expect_correction source, <<-CRYSTAL
+        (return) if empty?
+        CRYSTAL
+    end
+
     it "reports `return( nil, )` constructs" do
       source = expect_issue subject, <<-CRYSTAL
         def foo

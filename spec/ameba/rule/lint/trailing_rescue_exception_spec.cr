@@ -25,20 +25,15 @@ module Ameba::Rule::Lint
         end
         CRYSTAL
 
-      # https://github.com/crystal-lang/crystal/pull/17365
-      {% if compare_versions(Crystal::VERSION, "1.22.0") >= 0 %}
-        expect_correction source, <<-CRYSTAL
-          def foo
-            foo = begin
-              do_foo
-            rescue MyException
-              nil
-            end
+      expect_correction source, <<-CRYSTAL
+        def foo
+          foo = begin
+            do_foo
+          rescue MyException
+            nil
           end
-          CRYSTAL
-      {% else %}
-        expect_no_corrections source
-      {% end %}
+        end
+        CRYSTAL
     end
 
     it "properly autocorrects taking into account the `ensure` node" do
@@ -49,22 +44,17 @@ module Ameba::Rule::Lint
         end
         CRYSTAL
 
-      # https://github.com/crystal-lang/crystal/pull/17426
-      {% if compare_versions(Crystal::VERSION, "1.22.0") >= 0 %}
-        expect_correction source, <<-CRYSTAL
-          def foo
-            foo = begin
-              %w[foo]
-            rescue MyException
-              nil
-            ensure
-              %w[bar]
-            end
+      expect_correction source, <<-CRYSTAL
+        def foo
+          foo = begin
+            %w[foo]
+          rescue MyException
+            nil
+          ensure
+            %w[bar]
           end
-          CRYSTAL
-      {% else %}
-        expect_no_corrections source
-      {% end %}
+        end
+        CRYSTAL
     end
   end
 end

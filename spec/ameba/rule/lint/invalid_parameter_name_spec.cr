@@ -108,20 +108,11 @@ module Ameba::Rule::Lint
     end
 
     it "reports method parameter where internal name ends with `?` or `!`" do
-      # https://github.com/crystal-lang/crystal/pull/17721
-      {% if compare_versions(Crystal::VERSION, "1.23.0-dev") >= 0 %}
-        expect_issue subject, <<-CRYSTAL
-          def foo(baz bar?)
-                    # ^^^^ error: Invalid parameter name `bar?`
-          end
-          CRYSTAL
-      {% else %}
-        expect_issue subject, <<-CRYSTAL
-          def foo(baz bar?)
-                # ^^^^ error: Invalid parameter name `bar?`
-          end
-          CRYSTAL
-      {% end %}
+      expect_issue subject, <<-CRYSTAL
+        def foo(baz bar?)
+                  # ^^^^ error: Invalid parameter name `bar?`
+        end
+        CRYSTAL
     end
 
     it "reports macro parameters ending with `?` or `!`" do

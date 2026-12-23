@@ -27,6 +27,14 @@ module Ameba::Rule::Style
         CRYSTAL
     end
 
+    it "doesn't report a method call after a multi-line short block" do
+      expect_no_issues subject, <<-CRYSTAL
+        thing(&.foo(
+          :value
+        )).method
+        CRYSTAL
+    end
+
     it "reports only the call immediately following the block" do
       expect_issue subject, <<-CRYSTAL
         thing do

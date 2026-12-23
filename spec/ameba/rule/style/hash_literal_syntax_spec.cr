@@ -4,13 +4,15 @@ module Ameba::Rule::Style
   describe HashLiteralSyntax do
     subject = HashLiteralSyntax.new
 
-    it "reports without a correction if the type ends with a closing parenthesis left out of the node" do
+    it "corrects a type ending with a closing parenthesis" do
       source = expect_issue subject, <<-CRYSTAL
         a = {} of Foo => (Bar ->)
-          # ^^^^^^^^^^^^^^^^^^^^ error: Use `Hash(Foo, (Bar ->)).new` for creating an empty hash
+          # ^^^^^^^^^^^^^^^^^^^^^ error: Use `Hash(Foo, (Bar ->)).new` for creating an empty hash
         CRYSTAL
 
-      expect_no_corrections source
+      expect_correction source, <<-CRYSTAL
+        a = Hash(Foo, (Bar ->)).new
+        CRYSTAL
     end
 
     it "passes for an hash literal with elements" do

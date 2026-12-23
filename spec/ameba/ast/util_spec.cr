@@ -970,18 +970,6 @@ module Ameba::AST
       end
     end
 
-    describe "#balanced_parentheses?" do
-      it "returns true if the parentheses match" do
-        code = "foo(1)"
-        subject.balanced_parentheses?(as_node(code), [code]).should be_true
-      end
-
-      it "returns false if the closing one is left out of the node" do
-        code = "[] of (Foo ->)"
-        subject.balanced_parentheses?(as_node(code), [code]).should be_false
-      end
-    end
-
     describe "#control_exp_code" do
       it "returns the exp code of a control expression" do
         s = "return 1"
@@ -1234,74 +1222,6 @@ module Ameba::AST
           node = as_node(code).as Crystal::ControlExpression
           subject.control_exp_replacement(node, code.split('\n')).should be_nil
         end
-      end
-    end
-
-    describe "#control_exp_end_location" do
-      {
-        "return"               => {1, 6},
-        "return 1"             => {1, 8},
-        "return (1)"           => {1, 10},
-        "return foo(1)"        => {1, 13},
-        "return(1)"            => {1, 9},
-        "return( 1 )"          => {1, 11},
-        "return((1))"          => {1, 11},
-        "return(foo(1))"       => {1, 14},
-        "return(1, 2)"         => {1, 12},
-        "return(1,)"           => {1, 10},
-        "return(1 ,)"          => {1, 11},
-        "return(1, # c\n)"     => {2, 1},
-        "return(1, 2,)"        => {1, 13},
-        "return(\")\")"        => {1, 11},
-        "return(é)"            => {1, 9},
-        "return()"             => {1, 8},
-        "return( )"            => {1, 9},
-        "return(\n)"           => {2, 1},
-        "return(\n  1\n)"      => {3, 1},
-        "return(1 # )\n  )"    => {2, 3},
-        "return(1 # a\n# b\n)" => {3, 1},
-        "next(1)"              => {1, 7},
-        "break(1)"             => {1, 8},
-      }.each do |code, (line, column)|
-        it "returns the end location of `#{code.inspect}`" do
-          node = as_node(code).as Crystal::ControlExpression
-          location = subject.control_exp_end_location(node, code.split('\n')).should_not be_nil
-          {location.line_number, location.column_number}.should eq({line, column})
-        end
-      end
-
-      it "finds the closing parenthesis past blank lines and comments" do
-        code = "return(1\n\n  # a\n\n  # )\n)"
-        node = as_node(code).as Crystal::ControlExpression
-        location = subject.control_exp_end_location(node, code.split('\n')).should_not be_nil
-        {location.line_number, location.column_number}.should eq({6, 1})
-      end
-
-      it "stops looking at the first line which can't come before the closing parenthesis" do
-        code = "return(<<-TEXT)\n  a\n  TEXT\nfoo)"
-        node = as_node("return(<<-TEXT)\n  a\n  TEXT").as Crystal::ControlExpression
-        subject.control_exp_end_location(node, code.split('\n')).should eq node.end_location
-      end
-
-      it "ignores what follows the closing parenthesis" do
-        code = "return(1) # )"
-        node = as_node(code).as Crystal::ControlExpression
-        subject.control_exp_end_location(node, [code]).try(&.column_number).should eq 9
-      end
-
-      it "falls back to the end location of the node" do
-        code = "return(<<-TEXT)\n  a\n  TEXT"
-        node = as_node(code).as Crystal::ControlExpression
-        subject.control_exp_end_location(node, code.split('\n')).should eq node.end_location
-      end
-
-      it "returns a location usable to get the whole source" do
-        code = "return(\n  1\n)"
-        lines = code.split('\n')
-        node = as_node(code).as Crystal::ControlExpression
-        location = node.location.should_not be_nil
-        end_location = subject.control_exp_end_location(node, lines).should_not be_nil
-        subject.source_between(location, end_location, lines).should eq code
       end
     end
 

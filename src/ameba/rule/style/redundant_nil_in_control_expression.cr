@@ -42,7 +42,7 @@ module Ameba::Rule::Style
       return unless (exp = node.exp).is_a?(Crystal::NilLiteral)
 
       location = node.location
-      end_location = control_exp_end_location(node, source.lines)
+      end_location = node.end_location
 
       if location && end_location && control_exp_replaceable?(node, source.lines)
         # Keep just the keyword (`return`, `next`, `break`)

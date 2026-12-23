@@ -56,6 +56,8 @@ module Ameba::Rule::Performance
         # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Use `Array.new(3, &...)` instead of `3.times.map(&...).to_a`
         3.times.map( &.example=(42) ).to_a
         # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Use `Array.new(3, &...)` instead of `3.times.map(&...).to_a`
+        3.times.map(&.example=(42).to_s).to_a
+        # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Use `Array.new(3, &...)` instead of `3.times.map(&...).to_a`
         3.times.map(&.[1]).to_a
         # ^^^^^^^^^^^^^^^^^^^^^ error: Use `Array.new(3, &...)` instead of `3.times.map(&...).to_a`
         CRYSTAL
@@ -63,6 +65,7 @@ module Ameba::Rule::Performance
       expect_correction source, <<-CRYSTAL
         Array.new(3, &.example=(42))
         Array.new(3, &.example=(42))
+        Array.new(3, &.example=(42).to_s)
         Array.new(3, &.[1])
         CRYSTAL
     end
