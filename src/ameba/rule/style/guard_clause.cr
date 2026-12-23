@@ -87,16 +87,11 @@ module Ameba::Rule::Style
       return if accepted_form?(source, node, ending: false)
 
       case
-      when guard_clause = guard_clause(source, node.then)
-        parent, conditional_keyword = node.then, keyword(node)
-      when guard_clause = guard_clause(source, node.else)
-        parent, conditional_keyword = node.else, opposite_keyword(node)
+      when code = guard_clause_source(source, node.then)
+        report_issue(source, node, code, keyword(node))
+      when code = guard_clause_source(source, node.else)
+        report_issue(source, node, code, opposite_keyword(node))
       end
-
-      return unless guard_clause && parent && conditional_keyword
-
-      guard_clause_source = guard_clause_source(source, guard_clause, parent)
-      report_issue(source, node, guard_clause_source, conditional_keyword)
     end
 
     private def check_ending_if(source, node)
@@ -162,35 +157,19 @@ module Ameba::Rule::Style
       end
     end
 
-    private def guard_clause(source, node)
-      node = node.right if node.is_a?(Crystal::BinaryOp)
+    private def guard_clause_source(source, node)
+      return unless location = node.location
 
       end_location =
-        if node.is_a?(Crystal::ControlExpression)
+        case node
+        when Crystal::Return, Crystal::Break, Crystal::Next
           control_exp_end_location(node, source.lines)
-        else
-          node.end_location
+        when Crystal::Call
+          node.end_location if raise?(node)
         end
 
-      return unless location = node.location
+      return unless end_location
       return unless location.same_line?(end_location)
-
-      case node
-      when Crystal::Call
-        node if raise?(node)
-      when Crystal::Return, Crystal::Break, Crystal::Next
-        node
-      end
-    end
-
-    private def guard_clause_source(source, guard_clause, parent)
-      node = parent.is_a?(Crystal::BinaryOp) ? parent : guard_clause
-
-      unless guard_clause.is_a?(Crystal::ControlExpression)
-        return node_source(node, source.lines)
-      end
-      return unless location = node.location
-      return unless end_location = control_exp_end_location(guard_clause, source.lines)
 
       source_between(location, end_location, source.lines)
     end
