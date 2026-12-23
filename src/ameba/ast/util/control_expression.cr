@@ -6,7 +6,7 @@ module Ameba::AST::Util
   # See `#control_exp_code` for the meaning of *operand*.
   def control_exp_replacement(node : Crystal::ControlExpression, code_lines, *, operand = false)
     return unless location = node.location
-    return unless end_location = control_exp_end_location(node, code_lines)
+    return unless end_location = node.end_location
     return unless code = control_exp_code(node, code_lines, operand: operand)
 
     {location, end_location, code}
@@ -16,8 +16,8 @@ module Ameba::AST::Util
   # Wraps implicit tuple literal with curly brackets (e.g. multi-return).
   #
   # Arguments in parentheses (e.g. `return(1)`) keep them, unless they're
-  # not needed to preserve the meaning of the code. Returns `nil` if the
-  # closing parenthesis can't be found, or dropping it would drop a comment.
+  # not needed to preserve the meaning of the code. Returns `nil` if removing
+  # them would drop a comment.
   #
   # Code which replaces an *operand* of an operator gets wrapped in
   # parentheses if needed, since `a || return b ? 1 : 2` differs from `a || b ? 1 : 2`.
@@ -100,14 +100,12 @@ module Ameba::AST::Util
 
   # Returns `true` if a control expression with arguments can be replaced.
   #
-  # If they're in parentheses, that requires finding the closing one, not
-  # losing a comment, keeping heredocs intact, and not gluing the code to
-  # what follows (e.g. `return(a)if b` to `aif b`).
+  # If they're in parentheses, keep comments and heredocs intact, and
+  # avoid gluing the code to what follows (e.g. `return(a)if b` to `aif b`).
   def control_exp_replaceable?(node : Crystal::ControlExpression, code_lines) : Bool
     return false unless exp = node.exp
     return true unless control_exp_parenthesized?(node, code_lines)
-    return false unless end_location = control_exp_end_location(node, code_lines)
-    return false if end_location == node.end_location
+    return false unless end_location = node.end_location
 
     # The terminator of a heredoc has to stay on its own line
     return false if node_source(exp, code_lines).try(&.includes?("<<-"))
@@ -118,47 +116,5 @@ module Ameba::AST::Util
     return false if following_char.try(&.letter?)
 
     !control_exp_comment?(node, exp, end_location, code_lines)
-  end
-
-  # Returns the code following *end_location*, up to and including the closing
-  # parenthesis, only looking at the lines which can come before it.
-  private def control_exp_closing_code(end_location, code_lines) : String?
-    line_index = end_location.line_number
-    code = code_lines[line_index - 1]?.try(&.[end_location.column_number..]?)
-
-    loop do
-      # An opening parenthesis follows the node when there are no arguments
-      if match = code.try(&.match(/\A\(?(?:\s|#[^\n]*\n)*,?(?:\s|#[^\n]*\n)*\)/))
-        return match[0]
-      end
-      return unless line = code_lines[line_index]?
-
-      first_char = line.lstrip[0]?
-      return if first_char && !first_char.in?('#', ',', ')')
-
-      code = "#{code}\n#{line}"
-      line_index += 1
-    end
-  end
-
-  # Returns the end location of a control expression, including the closing
-  # parenthesis of `return(1)`, which `node.end_location` leaves out.
-  #
-  # Falls back to `node.end_location` if the parenthesis can't be found,
-  # which is the case for heredocs (e.g. `return(<<-TEXT)`).
-  def control_exp_end_location(node : Crystal::ControlExpression, code_lines) : Crystal::Location?
-    return unless end_location = node.end_location
-
-    return end_location unless control_exp_parenthesized?(node, code_lines)
-    return end_location unless closing_code = control_exp_closing_code(end_location, code_lines)
-
-    if newline_index = closing_code.rindex('\n')
-      end_location
-        .adjust(line_number: closing_code.count('\n'))
-        .with(column_number: closing_code.size - newline_index - 1)
-    else
-      end_location
-        .adjust(column_number: closing_code.size)
-    end
   end
 end

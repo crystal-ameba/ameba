@@ -87,16 +87,17 @@ module Ameba::Rule::Style
       return if accepted_form?(source, node, ending: false)
 
       case
-      when guard_clause = guard_clause(source, node.then)
-        parent, conditional_keyword = node.then, keyword(node)
-      when guard_clause = guard_clause(source, node.else)
-        parent, conditional_keyword = node.else, opposite_keyword(node)
+      when guard_clause?(node.then)
+        branch, conditional_keyword = node.then, keyword(node)
+      when guard_clause?(node.else)
+        branch, conditional_keyword = node.else, opposite_keyword(node)
+      else
+        return
       end
 
-      return unless guard_clause && parent && conditional_keyword
+      return unless code = node_source(branch, source.lines)
 
-      guard_clause_source = guard_clause_source(source, guard_clause, parent)
-      report_issue(source, node, guard_clause_source, conditional_keyword)
+      report_issue(source, node, code, conditional_keyword)
     end
 
     private def check_ending_if(source, node)
@@ -162,37 +163,18 @@ module Ameba::Rule::Style
       end
     end
 
-    private def guard_clause(source, node)
+    private def guard_clause?(node) : Bool
       node = node.right if node.is_a?(Crystal::BinaryOp)
-
-      end_location =
-        if node.is_a?(Crystal::ControlExpression)
-          control_exp_end_location(node, source.lines)
-        else
-          node.end_location
-        end
-
-      return unless location = node.location
-      return unless location.same_line?(end_location)
+      return false unless node.location.try(&.same_line?(node.end_location))
 
       case node
       when Crystal::Call
-        node if raise?(node)
+        raise?(node)
       when Crystal::Return, Crystal::Break, Crystal::Next
-        node
+        true
+      else
+        false
       end
-    end
-
-    private def guard_clause_source(source, guard_clause, parent)
-      node = parent.is_a?(Crystal::BinaryOp) ? parent : guard_clause
-
-      unless guard_clause.is_a?(Crystal::ControlExpression)
-        return node_source(node, source.lines)
-      end
-      return unless location = node.location
-      return unless end_location = control_exp_end_location(guard_clause, source.lines)
-
-      source_between(location, end_location, source.lines)
     end
   end
 end
