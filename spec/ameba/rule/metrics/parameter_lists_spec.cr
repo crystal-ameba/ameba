@@ -80,8 +80,8 @@ module Ameba::Rule::Metrics
 
       expect_issue rule, <<-CRYSTAL
         def foo(a, b = 1, c = 2, d = 3)
-                               # ^ error: Parameter count too high [4/3]
-                               # ^ error: Optional parameter count too high [3/1]
+              # ^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [4/3]
+                 # ^^^^^^^^^^^^^^^^^^^^ error: Optional parameter count too high [3/1]
         end
         CRYSTAL
     end
