@@ -4,7 +4,7 @@ module Ameba::Rule::Metrics
   #
   # YAML configuration example:
   #
-  # ```yaml
+  # ```
   # Metrics/ParameterLists:
   #   Enabled: true
   #   MaxParameters: 4
