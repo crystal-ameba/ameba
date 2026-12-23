@@ -244,64 +244,52 @@ module Ameba::Rule::Style
         CRYSTAL
     end
 
-    it "reports an issue when using `|| raise` in `then` branch" do
-      source = expect_issue subject, <<-CRYSTAL
+    it "accepts `|| raise` in the `then` branch" do
+      expect_no_issues subject, <<-CRYSTAL
         def func
           if something
-        # ^^ error: Use a guard clause (`work || raise("message") if something`) instead of [...]
             work || raise("message")
           else
             test
           end
         end
         CRYSTAL
-
-      expect_no_corrections source
     end
 
-    it "reports an issue when using `|| raise` in `else` branch" do
-      source = expect_issue subject, <<-CRYSTAL
+    it "accepts `|| raise` in the `else` branch" do
+      expect_no_issues subject, <<-CRYSTAL
         def func
           if something
-        # ^^ error: Use a guard clause (`test || raise("message") unless something`) instead of [...]
             work
           else
             test || raise("message")
           end
         end
         CRYSTAL
-
-      expect_no_corrections source
     end
 
-    it "reports an issue when using `&& return` in `then` branch" do
-      source = expect_issue subject, <<-CRYSTAL
+    it "accepts `&& return` in the `then` branch" do
+      expect_no_issues subject, <<-CRYSTAL
         def func
           if something
-        # ^^ error: Use a guard clause (`work && return if something`) instead of [...]
             work && return
           else
             test
           end
         end
         CRYSTAL
-
-      expect_no_corrections source
     end
 
-    it "reports an issue when using `&& return` in `else` branch" do
-      source = expect_issue subject, <<-CRYSTAL
+    it "accepts `&& return` in the `else` branch" do
+      expect_no_issues subject, <<-CRYSTAL
         def func
           if something
-        # ^^ error: Use a guard clause (`test && return unless something`) instead of [...]
             work
           else
             test && return
           end
         end
         CRYSTAL
-
-      expect_no_corrections source
     end
 
     it "accepts a method body that does not end with if / unless" do
@@ -403,11 +391,10 @@ module Ameba::Rule::Style
           CRYSTAL
       end
 
-      it "includes the closing parenthesis after a binary operator" do
-        expect_issue subject, <<-CRYSTAL
+      it "accepts a short-circuited parenthesized return" do
+        expect_no_issues subject, <<-CRYSTAL
           def func
             if something
-          # ^^ error: Use a guard clause (`work || return(1) if something`) instead of [...]
               work || return(1)
             else
               test
