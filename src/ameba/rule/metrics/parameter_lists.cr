@@ -31,7 +31,7 @@ module Ameba::Rule::Metrics
       if total_parameters > max_parameters
         issue_for(
           node.args.first.location,
-          node.args.last.end_location,
+          arg_end_location(node.args.last),
           MSG % {total_parameters, max_parameters}
         )
       end
@@ -43,10 +43,16 @@ module Ameba::Rule::Metrics
 
         issue_for(
           first_optional_arg.location,
-          node.args.last.end_location,
+          arg_end_location(node.args.last),
           OPTIONAL_MSG % {optional_parameters, max_optional_parameters}
         )
       end
+    end
+
+    private def arg_end_location(arg : Crystal::Arg)
+      arg.default_value.try(&.end_location) ||
+        arg.restriction.try(&.end_location) ||
+        arg.location.try(&.adjust(column_number: arg.name.size - 1))
     end
   end
 end
