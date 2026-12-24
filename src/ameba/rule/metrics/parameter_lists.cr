@@ -29,14 +29,23 @@ module Ameba::Rule::Metrics
       optional_parameters = node.args.count { |arg| !arg.default_value.nil? }
 
       if total_parameters > max_parameters
-        issue_for(node.args.last, MSG % {total_parameters, max_parameters})
+        issue_for(
+          node.args.first.location,
+          node.args.last.end_location,
+          MSG % {total_parameters, max_parameters}
+        )
       end
 
       if optional_parameters > max_optional_parameters
-        arg = node.args.reverse_each.find { |a| !a.default_value.nil? }
-        return unless arg
+        first_optional_arg = node.args.find! do |arg_node|
+          !arg_node.default_value.nil?
+        end
 
-        issue_for(arg, OPTIONAL_MSG % {optional_parameters, max_optional_parameters})
+        issue_for(
+          first_optional_arg.location,
+          node.args.last.end_location,
+          OPTIONAL_MSG % {optional_parameters, max_optional_parameters}
+        )
       end
     end
   end
