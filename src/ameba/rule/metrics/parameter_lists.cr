@@ -13,10 +13,10 @@ module Ameba::Rule::Metrics
   class ParameterLists < Base
     properties do
       since_version "1.8.0"
-      description "Disallows methods with a parameter list count higher than `MaxParameters`"
+      description "Disallows methods with a parameter list count higher than `MaxParameters` and `MaxOptionalParameters`"
       enabled false
       max_parameters 4
-      max_optional_parameters 4
+      max_optional_parameters 2
     end
 
     MSG          = "Parameter count too high [%d/%d]"
