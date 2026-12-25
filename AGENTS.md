@@ -34,7 +34,7 @@ Useful narrower commands:
 ```sh
 crystal spec spec/ameba/rule/lint/rand_zero_spec.cr
 crystal spec spec/ameba/rule/lint/rand_zero_spec.cr:12   # single example
-bin/ameba src/ameba/rule/lint/rand_zero.cr              # lint one file
+bin/ameba src/ameba/rule/lint/rand_zero.cr               # lint one file
 bin/ameba --only Lint/RandZero                           # lint with one rule
 bin/ameba --describe Lint/RandZero                       # explain a rule
 bin/ameba --rules                                        # list all rules
@@ -63,8 +63,8 @@ bin/ameba path/to/file.cr:3:5                            # explain an issue
 
 1. `Ameba::CLI` parses arguments and builds an `Ameba::Config`.
 2. `Ameba::Runner` parses every `Ameba::Source` and runs enabled rules.
-   `Lint/Syntax` always runs first; `Lint/UnneededDisableDirective` always
-   runs last.
+   `Lint/Syntax` always runs first; `Lint/UnneededDisableDirective`
+   runs last when applicable.
 3. A rule's `#test(source)` either walks the AST with a visitor, or is called
    per node as `#test(source, node)` by `AST::NodeVisitor`.
 4. Rules call `issue_for`; issues may carry a correction block.
@@ -109,10 +109,10 @@ module Ameba::Rule::Lint
   class MyRule < Base
     properties do
       since_version "1.8.0" # first release that ships this rule
-      description "Disallows ..."
+      description "Disallows calling `foo` with a single argument"
     end
 
-    MSG = "..."
+    MSG = "Avoid calling `foo` with a single argument"
 
     def test(source, node : Crystal::Call)
       return unless node.name == "foo" && node.args.size == 1
@@ -208,12 +208,10 @@ module Ameba::Rule::Lint
     it "reports invalid code" do
       source = expect_issue subject, <<-CRYSTAL
         foo(1)
-        # ^^^^ error: ...
+        # ^^^^ error: Avoid calling `foo` with a single argument
         CRYSTAL
 
-      expect_correction source, <<-CRYSTAL
-        foo
-        CRYSTAL
+      expect_no_corrections source
     end
   end
 end
