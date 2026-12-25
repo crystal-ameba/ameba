@@ -41,6 +41,43 @@ module Ameba::Rule::Metrics
         CRYSTAL
     end
 
+    it "passes for named and block parameters" do
+      expect_no_issues subject, <<-CRYSTAL
+        def foo(*, a, &)
+        end
+        CRYSTAL
+    end
+
+    it "doesn't report splat separator" do
+      expect_no_issues subject, <<-CRYSTAL
+        def foo(a, b, c, *, d)
+        end
+        CRYSTAL
+    end
+
+    it "reports splat and double splat parameters" do
+      expect_issue subject, <<-CRYSTAL
+        def foo(a, b, c, d, *args)
+              # ^^^^^^^^^^^^^^^^^ error: Parameter count too high [5/4]
+        end
+
+        def bar(a, b, c, d, **opts)
+              # ^^^^^^^^^^^^^^^^^^ error: Parameter count too high [5/4]
+        end
+        CRYSTAL
+    end
+
+    it "reports an issue when threshold is zero and has only double splat parameter" do
+      rule = subject.class.new
+      rule.max_parameters = 0
+
+      expect_issue rule, <<-CRYSTAL
+        def foo(**opts)
+              # ^^^^^^ error: Parameter count too high [1/0]
+        end
+        CRYSTAL
+    end
+
     it "reports an issue for methods exceeding the maximum number of optional parameters" do
       rule = subject.class.new
       rule.max_optional_parameters = 2
@@ -103,13 +140,6 @@ module Ameba::Rule::Metrics
 
       expect_no_issues rule, <<-CRYSTAL
         def foo(a, b, c, d, e, f, g, h, i, j, k, l)
-        end
-        CRYSTAL
-    end
-
-    it "passes for named and block parameters" do
-      expect_no_issues subject, <<-CRYSTAL
-        def foo(*, a, &)
         end
         CRYSTAL
     end

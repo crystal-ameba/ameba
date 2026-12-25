@@ -24,16 +24,18 @@ module Ameba::Rule::Metrics
 
     def test(source, node : Crystal::Def)
       args = node.args.reject(&.name.empty?)
+      double_splat = node.double_splat
+      total_parameters = args.size + (double_splat ? 1 : 0)
 
-      return if args.empty?
+      return if total_parameters.zero?
 
-      total_parameters = args.size
       optional_parameters = args.select(&.default_value)
+      start_position, end_position = fetch_positions(args, double_splat)
 
       if total_parameters > max_parameters
         issue_for(
-          args.first.location,
-          args.last.end_location,
+          start_position,
+          end_position,
           MSG % {total_parameters, max_parameters}
         )
       end
@@ -41,10 +43,18 @@ module Ameba::Rule::Metrics
       if optional_parameters.size > max_optional_parameters
         issue_for(
           optional_parameters.first.location,
-          args.last.end_location,
+          end_position,
           OPTIONAL_MSG % {optional_parameters.size, max_optional_parameters}
         )
       end
+    end
+
+    private def fetch_positions(args, double_splat)
+      first_position = args.first?.try(&.location) || double_splat.try(&.location).try(&.adjust(column_number: -2))
+
+      end_position = double_splat.try(&.end_location) || args.last.try(&.end_location)
+
+      {first_position, end_position}
     end
   end
 end
