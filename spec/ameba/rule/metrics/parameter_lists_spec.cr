@@ -67,6 +67,13 @@ module Ameba::Rule::Metrics
         CRYSTAL
     end
 
+    it "reports an issue for proc literals exceeding the maximum number of parameters" do
+      expect_issue subject, <<-CRYSTAL
+        foo = ->(a : Int32, b : Int32, c : Int32, d : Int32, e : Int32) {}
+               # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [5/4]
+        CRYSTAL
+    end
+
     it "reports an issue when threshold is zero and has only double splat parameter" do
       rule = subject.class.new
       rule.max_parameters = 0

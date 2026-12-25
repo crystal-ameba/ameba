@@ -1,6 +1,6 @@
 module Ameba::Rule::Metrics
-  # A rule that disallows methods with too many parameters. It checks both the total
-  # number of parameters and the number of optional parameters.
+  # A rule that disallows methods and proc literals with too many parameters. It checks
+  # both the total number of parameters and the number of optional parameters.
   #
   # YAML configuration example:
   #
@@ -13,7 +13,7 @@ module Ameba::Rule::Metrics
   class ParameterLists < Base
     properties do
       since_version "1.8.0"
-      description "Disallows methods with a parameter list count higher than `MaxParameters` and `MaxOptionalParameters`"
+      description "Disallows methods and proc literals with a parameter list count higher than `MaxParameters` and `MaxOptionalParameters`"
       enabled false
       max_parameters 4
       max_optional_parameters 2
