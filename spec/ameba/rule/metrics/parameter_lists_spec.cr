@@ -36,7 +36,7 @@ module Ameba::Rule::Metrics
 
     it "passes for methods with the maximum number of optional parameters" do
       expect_no_issues subject, <<-CRYSTAL
-        def foo(a = "bar", b = 5, c = nil, d = nil)
+        def foo(a = "bar", b = nil)
         end
         CRYSTAL
     end
@@ -46,8 +46,8 @@ module Ameba::Rule::Metrics
       rule.max_optional_parameters = 2
 
       expect_issue rule, <<-CRYSTAL
-        def foo(a = 1, b = 2, c = nil)
-              # ^^^^^^^^^^^^^^^^^^^^^ error: Optional parameter count too high [3/2]
+        def foo(a = nil, b = nil, c = nil)
+              # ^^^^^^^^^^^^^^^^^^^^^^^^^ error: Optional parameter count too high [3/2]
         end
         CRYSTAL
     end

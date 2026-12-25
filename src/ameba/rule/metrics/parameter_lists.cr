@@ -23,28 +23,26 @@ module Ameba::Rule::Metrics
     OPTIONAL_MSG = "Optional parameter count too high [%d/%d]"
 
     def test(source, node : Crystal::Def)
-      return if node.args.empty?
+      args = node.args.reject(&.name.empty?)
 
-      total_parameters = node.args.size
-      optional_parameters = node.args.count { |arg| !arg.default_value.nil? }
+      return if args.empty?
+
+      total_parameters = args.size
+      optional_parameters = args.select(&.default_value)
 
       if total_parameters > max_parameters
         issue_for(
-          node.args.first.location,
-          node.args.last.end_location,
+          args.first.location,
+          args.last.end_location,
           MSG % {total_parameters, max_parameters}
         )
       end
 
-      if optional_parameters > max_optional_parameters
-        first_optional_arg = node.args.find! do |arg_node|
-          !arg_node.default_value.nil?
-        end
-
+      if optional_parameters.size > max_optional_parameters
         issue_for(
-          first_optional_arg.location,
-          node.args.last.end_location,
-          OPTIONAL_MSG % {optional_parameters, max_optional_parameters}
+          optional_parameters.first.location,
+          args.last.end_location,
+          OPTIONAL_MSG % {optional_parameters.size, max_optional_parameters}
         )
       end
     end
