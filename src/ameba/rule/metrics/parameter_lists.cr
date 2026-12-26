@@ -53,14 +53,14 @@ module Ameba::Rule::Metrics
       splat_location = args.first?.try(&.location)
       double_splat_location = double_splat.try(&.location).try(&.adjust(column_number: -2))
 
-      f = splat_location || double_splat_location
-      l = double_splat.try(&.end_location) || args.last?.try(&.end_location)
+      start_position = splat_location || double_splat_location
+      end_position = double_splat.try(&.end_location) || args.last?.try(&.end_location)
 
       if splat_index == 0
-        f = f.try(&.adjust(column_number: -1)) if splat_index == 0
+        start_position = start_position.try(&.adjust(column_number: -1))
       end
 
-      {f, l}
+      {start_position, end_position}
     end
   end
 end
