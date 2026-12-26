@@ -30,7 +30,7 @@ module Ameba::Rule::Metrics
       return if total_parameters.zero?
 
       optional_parameters = args.select(&.default_value)
-      start_position, end_position = fetch_positions(args, double_splat)
+      start_position, end_position = fetch_positions(args, node.splat_index, double_splat)
 
       if total_parameters > max_parameters
         issue_for(
@@ -49,12 +49,18 @@ module Ameba::Rule::Metrics
       end
     end
 
-    private def fetch_positions(args, double_splat)
-      first_position = args.first?.try(&.location) || double_splat.try(&.location).try(&.adjust(column_number: -2))
+    private def fetch_positions(args, splat_index, double_splat)
+      splat_location = args.first?.try(&.location)
+      double_splat_location = double_splat.try(&.location).try(&.adjust(column_number: -2))
 
-      end_position = double_splat.try(&.end_location) || args.last.try(&.end_location)
+      f = splat_location || double_splat_location
+      l = double_splat.try(&.end_location) || args.last?.try(&.end_location)
 
-      {first_position, end_position}
+      if splat_index == 0
+        f = f.try(&.adjust(column_number: -1)) if splat_index == 0
+      end
+
+      {f, l}
     end
   end
 end

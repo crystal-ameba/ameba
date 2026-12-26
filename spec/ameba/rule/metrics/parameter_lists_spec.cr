@@ -74,12 +74,16 @@ module Ameba::Rule::Metrics
         CRYSTAL
     end
 
-    it "reports an issue when threshold is zero and has only double splat parameter" do
+    it "reports an issue when threshold is zero and has a splat" do
       rule = subject.class.new
       rule.max_parameters = 0
 
       expect_issue rule, <<-CRYSTAL
-        def foo(**opts)
+        def foo(*args)
+              # ^^^^^ error: Parameter count too high [1/0]
+        end
+
+        def bar(**opts)
               # ^^^^^^ error: Parameter count too high [1/0]
         end
         CRYSTAL
