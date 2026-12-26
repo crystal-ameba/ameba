@@ -1,0 +1,66 @@
+module Ameba::Rule::Metrics
+  # A rule that disallows methods and proc literals with too many parameters. It checks
+  # both the total number of parameters and the number of optional parameters.
+  #
+  # YAML configuration example:
+  #
+  # ```
+  # Metrics/ParameterLists:
+  #   Enabled: true
+  #   MaxParameters: 4
+  #   MaxOptionalParameters: 2
+  # ```
+  class ParameterLists < Base
+    properties do
+      since_version "1.8.0"
+      description "Disallows methods and proc literals with a parameter list count higher than `MaxParameters` and `MaxOptionalParameters`"
+      enabled false
+      max_parameters 4
+      max_optional_parameters 2
+    end
+
+    MSG          = "Parameter count too high [%d/%d]"
+    OPTIONAL_MSG = "Optional parameter count too high [%d/%d]"
+
+    def test(source, node : Crystal::Def)
+      args = node.args.reject(&.name.empty?)
+      double_splat = node.double_splat
+      total_parameters = args.size + (double_splat ? 1 : 0)
+
+      return if total_parameters.zero?
+
+      optional_parameters = args.select(&.default_value)
+      start_position, end_position = fetch_positions(args, node.splat_index, double_splat)
+
+      if total_parameters > max_parameters
+        issue_for(
+          start_position,
+          end_position,
+          MSG % {total_parameters, max_parameters}
+        )
+      end
+
+      if optional_parameters.size > max_optional_parameters
+        issue_for(
+          optional_parameters.first.location,
+          end_position,
+          OPTIONAL_MSG % {optional_parameters.size, max_optional_parameters}
+        )
+      end
+    end
+
+    private def fetch_positions(args, splat_index, double_splat)
+      splat_location = args.first?.try(&.location)
+      double_splat_location = double_splat.try(&.location).try(&.adjust(column_number: -2))
+
+      start_position = splat_location || double_splat_location
+      end_position = double_splat.try(&.end_location) || args.last?.try(&.end_location)
+
+      if splat_index == 0
+        start_position = start_position.try(&.adjust(column_number: -1))
+      end
+
+      {start_position, end_position}
+    end
+  end
+end
