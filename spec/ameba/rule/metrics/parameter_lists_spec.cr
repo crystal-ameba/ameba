@@ -52,6 +52,9 @@ module Ameba::Rule::Metrics
       expect_no_issues subject, <<-CRYSTAL
         def foo(a, b, c, *, d)
         end
+
+        def bar(*, a = nil)
+        end
         CRYSTAL
     end
 
