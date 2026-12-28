@@ -86,12 +86,14 @@ module Ameba::Rule::Style
     def test(source, node : Crystal::If | Crystal::Unless)
       return if accepted_form?(source, node, ending: false)
 
-      case
-      when code = guard_clause_source(source, node.then)
-        report_issue(source, node, code, keyword(node))
-      when code = guard_clause_source(source, node.else)
-        report_issue(source, node, code, opposite_keyword(node))
+      if (code = guard_clause_source(source, node.then)) &&
+         report_issue(source, node, code, keyword(node))
+        return
       end
+
+      return unless code = guard_clause_source(source, node.else)
+
+      report_issue(source, node, code, opposite_keyword(node))
     end
 
     private def check_ending_if(source, node)
@@ -101,8 +103,12 @@ module Ameba::Rule::Style
     end
 
     private def report_issue(source, node, scope_exiting_keyword, conditional_keyword)
+      return unless resolved = resolve_condition(node.cond, conditional_keyword)
+
+      cond, conditional_keyword, not_loc = resolved
+
       return unless keyword_loc = node.location
-      return unless cond_code = node_source(node.cond, source.lines)
+      return unless cond_code = node_source(cond, source.lines)
 
       keyword_end_loc = keyword_loc.adjust(column_number: keyword(node).size - 1)
 
@@ -118,10 +124,24 @@ module Ameba::Rule::Style
           replacement = "#{scope_exiting_keyword} #{conditional_keyword}"
 
           corrector.replace(keyword_loc, keyword_end_loc, replacement)
+          corrector.remove(not_loc, not_loc) if not_loc
           corrector.remove(end_loc, end_end_loc)
         end
       else
         issue_for(keyword_loc, keyword_end_loc, MSG % example)
+      end
+    end
+
+    private def resolve_condition(cond, conditional_keyword)
+      return {cond, conditional_keyword, nil} unless conditional_keyword == "unless"
+
+      case cond
+      when Crystal::Not
+        return unless not_loc = cond.location
+
+        {cond.exp, "if", not_loc}
+      else
+        {cond, conditional_keyword, nil} unless negated_condition?(cond)
       end
     end
 
@@ -148,7 +168,9 @@ module Ameba::Rule::Style
       return true unless (then_loc = node.then.location).nil? || cond_loc < then_loc
 
       if ending
-        !node.else.is_a?(Crystal::Nop) || !node.else_location.nil?
+        !node.else.is_a?(Crystal::Nop) ||
+          !node.else_location.nil? ||
+          flow_command?(node.then, in_loop: false)
       else
         return true if node.else.is_a?(Crystal::Nop)
         return true unless code = node_source(node, source.lines)

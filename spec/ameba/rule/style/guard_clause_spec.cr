@@ -529,5 +529,232 @@ module Ameba::Rule::Style
           CRYSTAL
       end
     end
+
+    context "negated conditions" do
+      it "accepts a trailing `if` with a compound negated condition" do
+        expect_no_issues subject, <<-CRYSTAL
+          def func
+            if a && !b
+              work
+            end
+          end
+
+          def func
+            if a || !b
+              work
+            end
+          end
+
+          def func
+            if a && (b || !c)
+              work
+            end
+          end
+
+          def func
+            if (!a)
+              work
+            end
+          end
+          CRYSTAL
+      end
+
+      it "accepts `if ... else` when the `else` guard would produce `unless` with a compound negation" do
+        expect_no_issues subject, <<-CRYSTAL
+          def func
+            if a && !b
+              work
+            else
+              return
+            end
+          end
+          CRYSTAL
+      end
+
+      it "reports `if ... else` when the `then` guard keeps `if` with a compound negation" do
+        source = expect_issue subject, <<-CRYSTAL
+          def func
+            if a && !b
+          # ^^ error: Use a guard clause (`return if a && !b`) instead of [...]
+              return
+            else
+              work
+            end
+          end
+          CRYSTAL
+
+        expect_no_corrections source
+      end
+
+      it "falls through to `else` guard in `unless ... else` when `then` would keep a compound negation in `unless`" do
+        source = expect_issue subject, <<-CRYSTAL
+          def func
+            unless a && !b
+          # ^^^^^^ error: Use a guard clause (`return 1 if a && !b`) instead of [...]
+              return
+            else
+              return 1
+            end
+          end
+
+          def func
+            if something
+          # ^^ error: Use a guard clause (`return if something`) instead of [...]
+              return
+            else
+              return 1
+            end
+          end
+          CRYSTAL
+
+        expect_no_corrections source
+      end
+
+      it "rewrites a trailing `if` with a top-level negation to `return if`" do
+        source = expect_issue subject, <<-CRYSTAL
+          def func
+            if !something
+          # ^^ error: Use a guard clause (`return if something`) instead of [...]
+              work
+            end
+          end
+
+          def func
+            if !!something
+          # ^^ error: Use a guard clause (`return if !something`) instead of [...]
+              work
+            end
+          end
+
+          def func
+            if !(a || b)
+          # ^^ error: Use a guard clause (`return if (a || b)`) instead of [...]
+              work
+            end
+          end
+          CRYSTAL
+
+        expect_correction source, <<-CRYSTAL
+          def func
+            return if something
+              work
+           #{trailing_whitespace}
+          end
+
+          def func
+            return if !something
+              work
+           #{trailing_whitespace}
+          end
+
+          def func
+            return if (a || b)
+              work
+           #{trailing_whitespace}
+          end
+          CRYSTAL
+      end
+
+      it "suggests `if` when the `else` guard flips a top-level negated `if`" do
+        source = expect_issue subject, <<-CRYSTAL
+          def func
+            if !something
+          # ^^ error: Use a guard clause (`return if something`) instead of [...]
+              work
+            else
+              return
+            end
+          end
+          CRYSTAL
+
+        expect_no_corrections source
+      end
+
+      it "suggests `if` when the `then` guard is in `unless` with a top-level negation" do
+        source = expect_issue subject, <<-CRYSTAL
+          def func
+            unless !something
+          # ^^^^^^ error: Use a guard clause (`return if something`) instead of [...]
+              return
+            else
+              work
+            end
+          end
+          CRYSTAL
+
+        expect_no_corrections source
+      end
+    end
+
+    context "trailing flow command without `else`" do
+      it "accepts a trailing `if` or `unless` wrapping a single flow command" do
+        expect_no_issues subject, <<-'CRYSTAL'
+          def check_raise(a, b)
+            if a != b
+              raise ArgumentError.new("mismatch")
+            end
+          end
+
+          def check_unless_raise(ok)
+            unless ok
+              raise "invalid"
+            end
+          end
+
+          def check_multiline_raise(path)
+            if bad?(path)
+              raise ArgumentError.new(
+                "invalid path: #{path}"
+              )
+            end
+          end
+
+          def check_return(done)
+            if done
+              return 1
+            end
+          end
+
+          def check_exit(fatal)
+            if fatal
+              exit 1
+            end
+          end
+
+          def check_process_exit(fatal)
+            if fatal
+              Process.exit(1)
+            end
+          end
+
+          def check_abort(fatal)
+            if fatal
+              abort "fatal"
+            end
+          end
+          CRYSTAL
+      end
+
+      it "still reports a multi-statement trailing `if` ending in `raise`" do
+        source = expect_issue subject, <<-CRYSTAL
+          def check(bad)
+            if bad
+          # ^^ error: Use a guard clause (`return unless bad`) instead of [...]
+              log("bad")
+              raise "bad"
+            end
+          end
+          CRYSTAL
+
+        expect_correction source, <<-CRYSTAL
+          def check(bad)
+            return unless bad
+              log("bad")
+              raise "bad"
+           #{trailing_whitespace}
+          end
+          CRYSTAL
+      end
+    end
   end
 end

@@ -450,6 +450,21 @@ module Ameba::AST::Util
     end
   end
 
+  # Returns `true` if *node* is or contains a negated expression (`!`),
+  # `false` otherwise.
+  def negated_condition?(node) : Bool
+    case node
+    when Crystal::BinaryOp
+      negated_condition?(node.left) || negated_condition?(node.right)
+    when Crystal::Expressions
+      node.expressions.any? { |exp| negated_condition?(exp) }
+    when Crystal::Not
+      true
+    else
+      false
+    end
+  end
+
   # Returns `true` if *node* represents a short block version (`&.foo?`).
   def short_block?(node, code_lines)
     return false unless node.is_a?(Crystal::Block)

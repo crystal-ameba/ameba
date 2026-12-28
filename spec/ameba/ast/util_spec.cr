@@ -1411,5 +1411,29 @@ module Ameba::AST
         subject.name_end_location(node).to_s.should eq ":1:10"
       end
     end
+
+    describe "#negated_condition?" do
+      [
+        "!a",
+        "a && !b",
+        "a || !b",
+        "a && (b || !c)",
+        "(!a)",
+      ].each do |code|
+        it "returns true for #{code}" do
+          subject.negated_condition?(as_node(code)).should be_true
+        end
+      end
+
+      [
+        "a",
+        "a && b",
+        "a != b",
+      ].each do |code|
+        it "returns false for #{code}" do
+          subject.negated_condition?(as_node(code)).should be_false
+        end
+      end
+    end
   end
 end
