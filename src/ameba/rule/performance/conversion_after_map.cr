@@ -8,7 +8,7 @@ module Ameba::Rule::Performance
   # For example, this is considered inefficient:
   #
   # ```
-  # (1..3).map(&.to_s).to_a
+  # {"a" => 1}.map { |k, v| "#{k}=#{v}" }.to_a
   # (1..3).map { |i| {i, i.to_s} }.to_h
   # (1..3).map(&.to_s).to_set
   # ```
@@ -16,14 +16,14 @@ module Ameba::Rule::Performance
   # And can be written as this:
   #
   # ```
-  # (1..3).to_a(&.to_s)
+  # {"a" => 1}.to_a { |k, v| "#{k}=#{v}" }
   # (1..3).to_h { |i| {i, i.to_s} }
   # (1..3).to_set(&.to_s)
   # ```
   #
   # NOTE: The `to_a` issues are not autocorrected, since `map` called on
-  # an `Array` (and alike) already returns an `Array`. In such case `to_a`
-  # is redundant, and dropping it is faster than passing it the block:
+  # an `Array` or a `Range` (and alike) already returns an `Array`. In such case
+  # `to_a` is redundant, and dropping it is faster than passing it the block:
   #
   # ```
   # [1, 2, 3].map(&.to_s).to_a # => ["1", "2", "3"]
