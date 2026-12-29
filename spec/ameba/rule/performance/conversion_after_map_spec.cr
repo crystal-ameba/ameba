@@ -113,42 +113,6 @@ module Ameba::Rule::Performance
         CRYSTAL
     end
 
-    it "passes if using the block would call the enclosing method" do
-      expect_no_issues subject, <<-CRYSTAL
-        def to_a(&)
-          map { |i| yield i }.to_a
-        end
-
-        def to_set(&block)
-          foo { self.map(&block).to_set }
-        end
-
-        def to_h(&)
-          ->{ 1 }.call
-          ->{ map { |i| {i, i} }.to_h }.call
-        end
-        CRYSTAL
-    end
-
-    it "reports calls within methods of the same name which cannot recurse" do
-      expect_issue subject, <<-CRYSTAL
-        def to_set
-          map(&.foo).to_set
-        # ^^^^^^^^^^^^^^^^^ error: Use `to_set {...}` instead of `map {...}.to_set`
-        end
-
-        def to_set(&block)
-          foo.map(&block).to_set
-            # ^^^^^^^^^^^^^^^^^^ error: Use `to_set {...}` instead of `map {...}.to_set`
-        end
-
-        def foo(&block)
-          map(&block).to_set
-        # ^^^^^^^^^^^^^^^^^^ error: Use `to_set {...}` instead of `map {...}.to_set`
-        end
-        CRYSTAL
-    end
-
     it "reports and corrects `times.map` followed by `to_h` and `to_set` calls" do
       source = expect_issue subject, <<-CRYSTAL
         3.times.map { |i| {i, i} }.to_h

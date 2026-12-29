@@ -67,7 +67,7 @@ module Ameba::Rule::Performance
                "or drop `to_a` if `map` returns an `Array`"
 
     def test(source)
-      Visitor.new(self, source, skip: :macro)
+      AST::NodeVisitor.new(self, source, skip: :macro)
     end
 
     def test(source, node : Crystal::Call)
@@ -178,39 +178,6 @@ module Ameba::Rule::Performance
 
       def visit(node : Crystal::ASTNode)
         true
-      end
-    end
-
-    # Skips the calls which would call the method they're in, if given a block,
-    # e.g. `def to_set(&) map { ... }.to_set end`.
-    private class Visitor < AST::NodeVisitor
-      # Name of the enclosing method, if it takes a block.
-      @overload : String?
-
-      def visit(node : Crystal::Def)
-        # Procs are wrapped in a `Def` too
-        @overload ||= node.name if overload?(node)
-        super
-      end
-
-      def end_visit(node : Crystal::Def)
-        @overload = nil if overload?(node)
-      end
-
-      def visit(node : Crystal::Call)
-        recursive?(node) || super
-      end
-
-      private def overload?(node)
-        node.name != "->" && !!(node.block_arg || node.block_arity)
-      end
-
-      private def recursive?(node)
-        return false unless node.name == @overload
-        return false unless (map_call = node.obj).is_a?(Crystal::Call)
-
-        receiver = map_call.obj
-        receiver.nil? || (receiver.is_a?(Crystal::Var) && receiver.name == "self")
       end
     end
   end
