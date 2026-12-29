@@ -74,6 +74,17 @@ module Ameba::Rule::Performance
       expect_no_corrections source
     end
 
+    it "reports but does not correct if the block contains macro control flow" do
+      source = expect_issue subject, <<-CRYSTAL
+        foo.map { |i| {% if true %} break [0] if i == 2 {% end %}; i }.to_set
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Use `to_set {...}` instead of `map {...}.to_set`
+        foo.map { |i| {% for x in [1] %} next [i, 0] {% end %}; {i, i} }.to_h
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Use `to_h {...}` instead of `map {...}.to_h`
+        CRYSTAL
+
+      expect_no_corrections source
+    end
+
     it "reports and corrects if `break` belongs to a nested block or loop" do
       source = expect_issue subject, <<-CRYSTAL
         foo.map { |i| i.each { break }; i }.to_set
@@ -110,6 +121,11 @@ module Ameba::Rule::Performance
 
         def to_set(&block)
           foo { self.map(&block).to_set }
+        end
+
+        def to_h(&)
+          ->{ 1 }.call
+          ->{ map { |i| {i, i} }.to_h }.call
         end
         CRYSTAL
     end

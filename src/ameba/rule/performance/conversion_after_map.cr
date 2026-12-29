@@ -67,14 +67,13 @@ module Ameba::Rule::Performance
                "or drop `to_a` if `map` returns an `Array`"
 
     def test(source)
-      AST::NodeVisitor.new(self, source, skip: :macro)
+      Visitor.new(self, source, skip: :macro)
     end
 
     def test(source, node : Crystal::Call)
       return unless node.name.in?(call_names)
       return unless map_call = map_call(node)
       return if node.name == "to_a" && times_call?(map_call.obj)
-      return if recursive?(source, node, map_call)
 
       return unless name_location = name_location(map_call)
       return unless name_end_location = name_end_location(map_call)
@@ -109,17 +108,6 @@ module Ameba::Rule::Performance
         !has_block?(node)
     end
 
-    # Returns `true` if passing the block to the conversion method would call
-    # the method the *node* is in, e.g. `def to_set(&) map { ... }.to_set end`.
-    private def recursive?(source, node, map_call) : Bool
-      receiver = map_call.obj
-      return false if receiver && !(receiver.is_a?(Crystal::Var) && receiver.name == "self")
-
-      finder = OverloadCallFinder.new(node)
-      source.ast.accept(finder)
-      finder.found?
-    end
-
     # Returns the range of the code following the `map` call, or `nil`
     # if the call cannot be safely corrected.
     private def conversion_range(source, node, map_call) : Range(Int32, Int32)?
@@ -138,7 +126,7 @@ module Ameba::Rule::Performance
     private def correctable?(name, block) : Bool
       case name
       when "to_set"
-        !block || BlockExits.new(block).breaks.empty?
+        !block || !BlockExits.new(block).breaks?
       when "to_h"
         return false unless block
 
@@ -147,7 +135,7 @@ module Ameba::Rule::Performance
         return false unless pair?(body)
 
         exits = BlockExits.new(block)
-        exits.breaks.empty? && exits.nexts.all? { |node| pair?(node.exp) }
+        !exits.breaks? && exits.nexts.all? { |node| pair?(node.exp) }
       else
         false
       end
@@ -160,22 +148,23 @@ module Ameba::Rule::Performance
         node.elements.none?(Crystal::Splat)
     end
 
-    # Collects the `break` and `next` expressions of the given block,
+    # Looks for the `break` and `next` expressions of the given block,
     # leaving out the ones belonging to the nested blocks and loops.
     #
     # The value given to `break` becomes the result of the whole call,
-    # hence it would no longer be converted.
+    # hence it would no longer be converted. Macro control flow is treated
+    # as `break`, since its code is not parsed and might contain one.
     private class BlockExits < Crystal::Visitor
-      getter breaks = [] of Crystal::Break
+      getter? breaks = false
       getter nexts = [] of Crystal::Next
 
       def initialize(block : Crystal::Block)
         block.body.accept(self)
       end
 
-      def visit(node : Crystal::Break)
-        breaks << node
-        true
+      def visit(node : Crystal::Break | Crystal::MacroIf | Crystal::MacroFor | Crystal::MacroVerbatim)
+        @breaks = true
+        false
       end
 
       def visit(node : Crystal::Next)
@@ -192,35 +181,36 @@ module Ameba::Rule::Performance
       end
     end
 
-    # Looks for the *call* within the methods of the same name taking a block.
-    private class OverloadCallFinder < Crystal::Visitor
-      getter? found = false
-
-      @depth = 0
-
-      def initialize(@call : Crystal::Call)
-      end
+    # Skips the calls which would call the method they're in, if given a block,
+    # e.g. `def to_set(&) map { ... }.to_set end`.
+    private class Visitor < AST::NodeVisitor
+      # Name of the enclosing method, if it takes a block.
+      @overload : String?
 
       def visit(node : Crystal::Def)
-        @depth += 1 if overload?(node)
-        !found?
+        # Procs are wrapped in a `Def` too
+        @overload ||= node.name if overload?(node)
+        super
       end
 
       def end_visit(node : Crystal::Def)
-        @depth -= 1 if overload?(node)
+        @overload = nil if overload?(node)
       end
 
       def visit(node : Crystal::Call)
-        @found ||= @depth.positive? && node.same?(@call)
-        !found?
-      end
-
-      def visit(node : Crystal::ASTNode)
-        !found?
+        recursive?(node) || super
       end
 
       private def overload?(node)
-        node.name == @call.name && !!(node.block_arg || node.block_arity)
+        node.name != "->" && !!(node.block_arg || node.block_arity)
+      end
+
+      private def recursive?(node)
+        return false unless node.name == @overload
+        return false unless (map_call = node.obj).is_a?(Crystal::Call)
+
+        receiver = map_call.obj
+        receiver.nil? || (receiver.is_a?(Crystal::Var) && receiver.name == "self")
       end
     end
   end
