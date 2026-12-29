@@ -20,16 +20,16 @@ module Ameba::Rule::Metrics
 
     it "reports an issue for methods exceeding the maximum number of parameters" do
       expect_issue subject, <<-CRYSTAL
-        def foo(a, b, c, d, e)
-              # ^^^^^^^^^^^^^ error: Parameter count too high [5/4]
+        def foo(a, b, c, d, e, f, g)
+              # ^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [7/5]
         end
 
-        def bar(a, b, c, d, e, f)
-              # ^^^^^^^^^^^^^^^^ error: Parameter count too high [6/4]
+        def bar(a, b, c, d, e, f, g, h, i)
+              # ^^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [9/5]
         end
 
-        def baz(a, b, c, d, e, f, gi)
-              # ^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [7/4]
+        def baz(a, b, c, d, e, f, gi, hi)
+              # ^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [8/5]
         end
         CRYSTAL
     end
@@ -60,20 +60,20 @@ module Ameba::Rule::Metrics
 
     it "reports splat and double splat parameters" do
       expect_issue subject, <<-CRYSTAL
-        def foo(a, b, c, d, *args)
-              # ^^^^^^^^^^^^^^^^^ error: Parameter count too high [5/4]
+        def foo(a, b, c, d, e, f, *args)
+              # ^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [7/5]
         end
 
-        def bar(a, b, c, d, **opts)
-              # ^^^^^^^^^^^^^^^^^^ error: Parameter count too high [5/4]
+        def bar(a, b, c, d, e, f, **opts)
+              # ^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [7/5]
         end
         CRYSTAL
     end
 
     it "reports an issue for proc literals exceeding the maximum number of parameters" do
       expect_issue subject, <<-CRYSTAL
-        foo = ->(a : Int32, b : Int32, c : Int32, d : Int32, e : Int32) {}
-               # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [5/4]
+        foo = ->(a : Int32, b : Int32, c : Int32, d : Int32, e : Int32, f : Int32, j : Bool) {}
+               # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [7/5]
         CRYSTAL
     end
 

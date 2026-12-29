@@ -7,16 +7,16 @@ module Ameba::Rule::Metrics
   # ```
   # Metrics/ParameterLists:
   #   Enabled: true
-  #   MaxParameters: 4
-  #   MaxOptionalParameters: 2
+  #   MaxParameters: 5
+  #   MaxOptionalParameters: 3
   # ```
   class ParameterLists < Base
     properties do
       since_version "1.8.0"
       description "Disallows methods and proc literals with a parameter list count higher than `MaxParameters` and `MaxOptionalParameters`"
       enabled false
-      max_parameters 4
-      max_optional_parameters 2
+      max_parameters 5
+      max_optional_parameters 3
     end
 
     MSG          = "Parameter count too high [%d/%d]"
