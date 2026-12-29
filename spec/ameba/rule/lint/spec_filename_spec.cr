@@ -20,10 +20,12 @@ module Ameba::Rule::Lint
     end
 
     it "fails if filename is wrong" do
-      expect_issue subject, <<-CRYSTAL, path: "spec/foo.cr"
+      source = expect_issue subject, <<-CRYSTAL, path: "spec/foo.cr"
 
         # ^{} error: Spec filename should have `_spec` suffix: `foo_spec.cr`, not `foo.cr`
         CRYSTAL
+
+      expect_no_corrections source
     end
 
     context "properties" do
