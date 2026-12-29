@@ -34,6 +34,14 @@ module Ameba::Rule::Metrics
         CRYSTAL
     end
 
+    it "reports parameter count with correct location for bare splat" do
+      expect_issue subject, <<-CRYSTAL
+        def foo(*, a, b, c, d, e, f)
+                 # ^^^^^^^^^^^^^^^^ error: Parameter count too high [6/5]
+        end
+        CRYSTAL
+    end
+
     it "passes for methods with the maximum number of optional parameters" do
       expect_no_issues subject, <<-CRYSTAL
         def foo(a = "bar", b = nil)
