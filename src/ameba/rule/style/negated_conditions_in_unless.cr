@@ -50,6 +50,8 @@ module Ameba::Rule::Style
     private def correct(corrector, source, node, not_node)
       return unless node_location = node.location
       return unless not_location = not_node.location
+      # Postfix negation (`foo.!`) starts with its receiver
+      return unless source.code[source.pos(not_location)]? == '!'
       return unless keyword_location = keyword_location(source, node_location, not_location)
 
       keyword_end_location =
