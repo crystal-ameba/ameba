@@ -50,10 +50,10 @@ module Ameba::Rule::Metrics
     end
 
     private def fetch_positions(args, splat_index, double_splat)
-      splat_location = args.first?.try(&.location)
+      first_location = args.first?.try(&.location)
       double_splat_location = double_splat.try(&.location).try(&.adjust(column_number: -2))
 
-      start_position = splat_location || double_splat_location
+      start_position = first_location || double_splat_location
       end_position = double_splat.try(&.end_location) || args.last?.try(&.end_location)
 
       if splat_index == 0
