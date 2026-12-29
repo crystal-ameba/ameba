@@ -106,8 +106,7 @@ module Ameba::Formatter
     private def crashed_rules(source) : Set(String)
       source.issues
         .select(&.crashed?)
-        .map(&.rule.name)
-        .to_set
+        .to_set(&.rule.name)
     end
 
     private def rule_issues_map(issues)

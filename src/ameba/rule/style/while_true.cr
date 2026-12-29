@@ -119,7 +119,7 @@ module Ameba::Rule::Style
     @inner_scope_nodes : Set(UInt64)
 
     def initialize(scope : AST::Scope)
-      @inner_scope_nodes = scope.inner_scopes.map(&.node.object_id).to_set
+      @inner_scope_nodes = scope.inner_scopes.to_set(&.node.object_id)
       scope.node.accept(self)
     end
 

@@ -322,7 +322,7 @@ module Ameba
           with_temp_files(2) do |paths|
             code = "foo.match(/x/).not_nil!\n"
             paths.each { |path| File.write(path, code) }
-            sources = paths.map { |path| Source.new(code, path) }.to_a
+            sources = paths.map { |path| Source.new(code, path) }
 
             runner = Runner.new(rules, sources, formatter, default_severity, autocorrect: true).run
 

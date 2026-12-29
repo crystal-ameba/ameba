@@ -82,7 +82,7 @@ module Ameba
         properties["Excluded"].should eq JSON.parse(%({"$ref": "#/$defs/Excluded"}))
 
         properties["Formatter"]["properties"]["Name"]["enum"].as_a.map(&.as_s)
-          .should eq Config::AVAILABLE_FORMATTERS.keys.map(&.to_s).to_a
+          .should eq Config::AVAILABLE_FORMATTERS.keys.to_a(&.to_s)
       end
 
       it "describes all of the rules" do

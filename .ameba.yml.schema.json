@@ -1581,6 +1581,33 @@
         }
       }
     },
+    "Performance/ConversionAfterMap": {
+      "$ref": "#/$defs/BaseRule",
+      "$comment": "https://crystal-ameba.org/api/master/Ameba/Rule/Performance/ConversionAfterMap.html",
+      "title": "Performance/ConversionAfterMap",
+      "description": "Identifies usage of conversion calls that follow `map`",
+      "properties": {
+        "SinceVersion": {
+          "type": "string",
+          "default": "1.8.0"
+        },
+        "CallNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "to_a",
+            "to_h",
+            "to_set"
+          ]
+        },
+        "Severity": {
+          "$ref": "#/$defs/Severity",
+          "default": "Warning"
+        }
+      }
+    },
     "Performance/ExcessiveAllocations": {
       "$ref": "#/$defs/BaseRule",
       "$comment": "https://crystal-ameba.org/api/master/Ameba/Rule/Performance/ExcessiveAllocations.html",
