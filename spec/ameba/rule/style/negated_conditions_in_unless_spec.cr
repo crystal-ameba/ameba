@@ -256,6 +256,32 @@ module Ameba::Rule::Style
       expect_no_corrections source
     end
 
+    it "reports and doesn't autocorrect postfix negation" do
+      source = expect_issue subject, <<-CRYSTAL
+        unless foo.bar.!
+             # ^^^^^^^^^ error: Avoid negated conditions in `unless` blocks
+          :ok
+        end
+        :ok unless foo.bar.!
+                 # ^^^^^^^^^ error: Avoid negated conditions in `unless` blocks
+        :ok unless (a || b).!
+                 # ^^^^^^^^^^ error: Avoid negated conditions in `unless` blocks
+        CRYSTAL
+
+      expect_no_corrections source
+    end
+
+    it "reports and autocorrects prefix negation of a postfix one" do
+      source = expect_issue subject, <<-CRYSTAL
+        :ok unless !foo.!
+                 # ^^^^^^ error: Avoid negated conditions in `unless` blocks
+        CRYSTAL
+
+      expect_correction source, <<-CRYSTAL
+        :ok if foo.!
+        CRYSTAL
+    end
+
     it "fails if one of AND conditions is negated" do
       source = expect_issue subject, <<-CRYSTAL
         unless a && !b
