@@ -58,7 +58,7 @@ module Ameba::Rule::Metrics
 
     it "doesn't report splat separator" do
       expect_no_issues subject, <<-CRYSTAL
-        def foo(a, b, c, *, d)
+        def foo(a, b, c, d, *, e)
         end
 
         def bar(*, a = nil)
