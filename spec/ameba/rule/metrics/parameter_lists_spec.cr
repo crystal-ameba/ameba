@@ -13,7 +13,7 @@ module Ameba::Rule::Metrics
 
     it "passes for methods with the maximum number of parameters" do
       expect_no_issues subject, <<-CRYSTAL
-        def foo(a, b, c, d)
+        def foo(a, b, c, d, e)
         end
         CRYSTAL
     end
