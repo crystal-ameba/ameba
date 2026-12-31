@@ -74,6 +74,13 @@ module Ameba::Rule::Metrics
         CRYSTAL
     end
 
+    it "doesn't report optional args with named optional args" do
+      expect_no_issues subject, <<-CRYSTAL
+        def foo(a = 1, b = 2, *, c = 3, d = 4)
+        end
+        CRYSTAL
+    end
+
     it "reports splat and double splat parameters" do
       expect_issue subject, <<-CRYSTAL
         def foo(a, b, c, d, e, f, *args)

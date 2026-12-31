@@ -26,7 +26,8 @@ module Ameba::Rule::Metrics
       args = node.args.reject(&.name.empty?)
       double_splat = node.double_splat
       total_parameters = args.size + (double_splat ? 1 : 0)
-      optional_parameters = args.select(&.default_value)
+      positional_args = (index = node.splat_index) ? node.args[0...index] : node.args
+      optional_parameters = positional_args.select(&.default_value)
       start_position, end_position = fetch_positions(node, args, double_splat)
 
       if total_parameters > max_parameters
