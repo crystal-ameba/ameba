@@ -9,14 +9,16 @@ module Ameba::Rule::Metrics
   #   Enabled: true
   #   MaxParameters: 5
   #   MaxOptionalParameters: 3
+  #   CountNamedArguments: true
   # ```
   class ParameterLists < Base
     properties do
       since_version "1.8.0"
-      description "Disallows methods and proc literals with a parameter list count higher than `MaxParameters` and `MaxOptionalParameters`"
+      description "Disallows methods and proc literals with a parameter list count higher than `MaxParameters` and `MaxOptionalParameters`. Named arguments can optionally be excluded from the total count."
       enabled false
       max_parameters 5
       max_optional_parameters 3
+      count_named_arguments true
     end
 
     MSG          = "Parameter count too high [%d/%d]"
@@ -29,6 +31,10 @@ module Ameba::Rule::Metrics
       positional_args = (index = node.splat_index) ? node.args[0...index] : node.args
       optional_parameters = positional_args.select(&.default_value)
       start_position, end_position = fetch_positions(node, args, double_splat)
+
+      if !count_named_arguments?
+        optional_parameters = args.select(&.default_value)
+      end
 
       if total_parameters > max_parameters
         issue_for(

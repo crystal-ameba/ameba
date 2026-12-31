@@ -180,5 +180,24 @@ module Ameba::Rule::Metrics
         end
         CRYSTAL
     end
+
+    it "reports an issue for disabled count named args exceeds the maximum limit" do
+      rule = subject.class.new
+      rule.count_named_arguments = false
+
+      expect_issue rule, <<-CRYSTAL
+        def foo(a = 1, b = 2, *, c = 3, d = 4, e = nil)
+              # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: Optional parameter count too high [5/3]
+        end
+
+        def bar(a, *, b, c, d, e, f)
+              # ^^^^^^^^^^^^^^^^^^^ error: Parameter count too high [6/5]
+        end
+
+        def baz(*, a, b, c, d, e, f)
+                 # ^^^^^^^^^^^^^^^^ error: Parameter count too high [6/5]
+        end
+        CRYSTAL
+    end
   end
 end
