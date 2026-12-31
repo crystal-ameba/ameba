@@ -20,7 +20,7 @@ module Ameba::Rule::Naming
   #   Enabled: true
   #   MinNameLength: 3
   #   AllowNamesEndingInNumbers: true
-  #   AllowedNames: [a, b, e, i, j, k, v, x, y, k1, k2, v1, v2, db, ex, id, io, ip, op, tx, wg, ws]
+  #   AllowedNames: [a, b, e, i, j, k, v, x, y, k1, k2, v1, v2, db, ex, id, io, ip, op, tx, ui, wg, ws]
   #   ForbiddenNames: []
   # ```
   class BlockParameterName < Base
@@ -31,7 +31,7 @@ module Ameba::Rule::Naming
       description "Disallows non-descriptive block parameter names"
       min_name_length 3
       allow_names_ending_in_numbers true
-      allowed_names %w[a b e i j k v x y k1 k2 v1 v2 db ex id io ip op tx wg ws]
+      allowed_names %w[a b e i j k v x y k1 k2 v1 v2 db ex id io ip op tx ui wg ws]
       forbidden_names %w[]
     end
 
