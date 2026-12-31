@@ -71,9 +71,9 @@ Finished in 389.45 milliseconds
 
 ### Watch a tutorial
 
-<a href="https://luckycasts.com/videos/ameba"><img src="https://i.imgur.com/uOETQlM.png" title="Write Better Crystal Code with the Ameba Shard" width="500" /></a>
+<a href="https://vimeo.com/535535367"><img src="https://i.imgur.com/uOETQlM.png" title="Write Better Crystal Code with the Ameba Shard" width="500" /></a>
 
-[🎬 Watch the LuckyCast showing how to use Ameba](https://luckycasts.com/videos/ameba)
+[🎬 Watch the LuckyCast showing how to use Ameba](https://vimeo.com/535535367)
 
 ### Autocorrection
 
