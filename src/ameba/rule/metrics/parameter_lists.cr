@@ -32,7 +32,7 @@ module Ameba::Rule::Metrics
       optional_parameters = positional_args.select(&.default_value)
       start_position, end_position = fetch_positions(node, args, double_splat)
 
-      if !count_named_arguments?
+      unless count_named_arguments?
         optional_parameters = args.select(&.default_value)
       end
 
