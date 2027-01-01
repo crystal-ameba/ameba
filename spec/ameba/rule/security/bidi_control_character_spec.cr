@@ -3,10 +3,12 @@ require "../../../spec_helper"
 module Ameba::Rule::Security
   describe BidiControlCharacter do
     subject = BidiControlCharacter.new
-    msg = BidiControlCharacter::MSG
     override = "\u{202E}"
     isolate = "\u{2066}"
     pop_isolate = "\u{2069}"
+    msg = BidiControlCharacter::MSG % 0x202E
+    isolate_msg = BidiControlCharacter::MSG % 0x2066
+    pop_isolate_msg = BidiControlCharacter::MSG % 0x2069
 
     it "passes if there are no control characters" do
       expect_no_issues subject, %(x = "naïve 日本語")
@@ -98,14 +100,14 @@ module Ameba::Rule::Security
     end
 
     it "fails if there is an isolate character" do
-      expect_issue subject, <<-CRYSTAL, msg: msg
+      expect_issue subject, <<-CRYSTAL, msg: isolate_msg
         x = "a#{isolate}b"
             # ^ error: %{msg}
         CRYSTAL
     end
 
     it "fails if there is the last character of the range" do
-      expect_issue subject, <<-CRYSTAL, msg: msg
+      expect_issue subject, <<-CRYSTAL, msg: pop_isolate_msg
         x = "a#{pop_isolate}b"
             # ^ error: %{msg}
         CRYSTAL
@@ -126,11 +128,11 @@ module Ameba::Rule::Security
     end
 
     it "reports each line that has characters" do
-      expect_issue subject, <<-CRYSTAL, msg: msg
+      expect_issue subject, <<-CRYSTAL, msg: msg, isolate_msg: isolate_msg
         x = "#{override}#{isolate}"
            # ^ error: %{msg}
         y = "a#{isolate}b#{pop_isolate}"
-            # ^ error: %{msg}
+            # ^ error: %{isolate_msg}
         CRYSTAL
     end
   end

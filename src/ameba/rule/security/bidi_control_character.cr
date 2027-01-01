@@ -33,8 +33,8 @@ module Ameba::Rule::Security
       description "Disallows bidirectional control characters in source text"
     end
 
-    MSG = "Bidirectional control character hides the real order of the code; " \
-          "remove it or write it as an escape such as `\\u{202E}`"
+    MSG = "Bidirectional control character U+%04X can hide the real order of the code; " \
+          "remove it or escape it"
 
     CONTROL_CHARS = {'\u{202A}'..'\u{202E}', '\u{2066}'..'\u{2069}'}
 
@@ -46,7 +46,7 @@ module Ameba::Rule::Security
 
         location = {index + 1, column + 1}
 
-        issue_for(location, location, MSG)
+        issue_for(location, location, MSG % line[column].ord)
       end
     end
 
