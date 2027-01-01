@@ -13,25 +13,25 @@ module Ameba::AST
     setter visibility : Crystal::Visibility?
 
     # Link to local variables
-    getter variables = [] of Variable
+    getter variables : Array(Variable) { [] of Variable }
 
     # Link to all variable references in current scope
-    getter references = [] of Reference
+    getter references : Array(Reference) { [] of Reference }
 
     # Link to the arguments in current scope
-    getter arguments = [] of Argument
+    getter arguments : Array(Argument) { [] of Argument }
 
     # Link to the instance variables used in current scope
-    getter ivariables = [] of InstanceVariable
+    getter ivariables : Array(InstanceVariable) { [] of InstanceVariable }
 
     # Link to the type declaration variables used in current scope
-    getter type_dec_variables = [] of TypeDecVariable
+    getter type_dec_variables : Array(TypeDecVariable) { [] of TypeDecVariable }
 
     # Link to the outer scope
     getter outer_scope : Scope?
 
     # List of inner scopes
-    getter inner_scopes = [] of Scope
+    getter inner_scopes : Array(Scope) { [] of Scope }
 
     # The actual AST node that represents a current scope.
     getter node : Crystal::ASTNode
@@ -169,7 +169,7 @@ module Ameba::AST
     # scope.find_variable("foo")
     # ```
     def find_variable(name : String)
-      variables.find(&.name.==(name)) ||
+      @variables.try(&.find(&.name.==(name))) ||
         (outer_scope.try(&.find_variable(name)) if inherited?)
     end
 
