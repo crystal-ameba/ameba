@@ -27,14 +27,13 @@ module Ameba::Rule::Metrics
     def test(source, node : Crystal::Def)
       args = node.args.reject(&.name.empty?)
       double_splat = node.double_splat
-      total_parameters = args.size + (double_splat ? 1 : 0)
-      positional_args = (index = node.splat_index) ? node.args[0...index] : node.args
-      optional_parameters = positional_args.select(&.default_value)
-      start_position, end_position = fetch_positions(node, args, double_splat)
+      named_args = (index = node.splat_index) ? node.args[(index + 1)..] : [] of Crystal::Arg
+      optional_parameters = (args - named_args).select(&.default_value)
 
-      unless count_named_arguments?
-        optional_parameters = args.select(&.default_value)
-      end
+      total_parameters = args.size + (double_splat ? 1 : 0)
+      total_parameters -= named_args.size unless count_named_arguments?
+
+      start_position, end_position = fetch_positions(node, args, double_splat)
 
       if total_parameters > max_parameters
         issue_for(
