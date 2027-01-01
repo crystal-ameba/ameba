@@ -1,6 +1,8 @@
 module Ameba::Rule::Metrics
   # A rule that disallows methods and proc literals with too many parameters. It checks
   # both the total number of parameters and the number of optional parameters.
+  # Named-only parameters can be left out of the total by setting
+  # `CountNamedParameters` to `false`. They never count as optional ones.
   #
   # YAML configuration example:
   #
@@ -9,7 +11,7 @@ module Ameba::Rule::Metrics
   #   Enabled: true
   #   MaxParameters: 5
   #   MaxOptionalParameters: 3
-  #   CountNamedArguments: true
+  #   CountNamedParameters: true
   # ```
   class ParameterLists < Base
     properties do
@@ -18,7 +20,7 @@ module Ameba::Rule::Metrics
       enabled false
       max_parameters 5
       max_optional_parameters 3
-      count_named_arguments true
+      count_named_parameters true
     end
 
     MSG          = "Parameter count too high [%d/%d]"
@@ -31,7 +33,7 @@ module Ameba::Rule::Metrics
       optional_parameters = (args - named_args).select(&.default_value)
 
       total_parameters = args.size + (double_splat ? 1 : 0)
-      total_parameters -= named_args.size unless count_named_arguments?
+      total_parameters -= named_args.size unless count_named_parameters?
 
       start_position, end_position = fetch_positions(node, args, double_splat)
 
