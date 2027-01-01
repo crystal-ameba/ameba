@@ -120,7 +120,7 @@ module Ameba
     # A list of rules to do inspection based on.
     @rules : Array(Rule::Base)
 
-    # Paths excluded from the rules, expanded only once per run.
+    # Paths excluded from the rules, expanded only once.
     @excluded_paths : Hash(Rule::Base, Set(Path))
 
     # Project root path.
@@ -175,16 +175,15 @@ module Ameba
       @unneeded_disable_directive_rule =
         rules.find(&.class.==(Rule::Lint::UnneededDisableDirective))
           .as?(Rule::Lint::UnneededDisableDirective)
-      @excluded_paths = excluded_paths(rules)
+      @excluded_paths =
+        excluded_paths([*@rules, @unneeded_disable_directive_rule].compact)
     end
 
     private def excluded_paths(rules)
       paths = ({} of Rule::Base => Set(Path)).compare_by_identity
 
       rules.each do |rule|
-        next unless rule.enabled? && rule.excluded
-
-        paths[rule] = rule.excluded_paths(root)
+        paths[rule] = rule.excluded_paths(root) if rule.excluded
       end
       paths
     end
