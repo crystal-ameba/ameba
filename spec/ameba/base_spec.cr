@@ -76,6 +76,24 @@ module Ameba::Rule
       end
     end
 
+    describe "#excluded_paths" do
+      it "returns no paths if a rule does not have a list of excluded sources" do
+        DummyRule.new.excluded_paths.should be_empty
+      end
+
+      it "returns the excluded paths expanded" do
+        rule = DummyRule.new
+        rule.excluded = Set{"source.cr"}
+        rule.excluded_paths(root).should eq Set{root / "source.cr"}
+      end
+
+      it "returns the files matching the wildcard" do
+        rule = DummyRule.new
+        rule.excluded = Set{"spec/ameba/base_*.cr"}
+        rule.excluded_paths(root).should contain Path[__FILE__].expand
+      end
+    end
+
     describe ".documentation_url" do
       it "returns the parsed rule documentation URL" do
         version = Ameba.version

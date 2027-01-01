@@ -111,6 +111,15 @@ module Ameba
         Runner.new(all_rules, [source], formatter, default_severity).run.success?.should be_true
       end
 
+      it "skips rule check if source matches the excluded wildcard" do
+        source = Source.new(path: __FILE__)
+
+        rule = ErrorRule.new
+        rule.excluded = Set{"spec/ameba/*_spec.cr"}
+
+        Runner.new([rule] of Rule::Base, [source], formatter, default_severity).run.success?.should be_true
+      end
+
       it "reports an infinite loop" do
         rules = [AtoAA.new] of Rule::Base
         source = Source.new("class A; end", "source.cr")
