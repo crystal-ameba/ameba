@@ -86,7 +86,11 @@ module Ameba
     # source = Ameba::Source.new("a = 1\nb = 2", path)
     # source.lines # => ["a = 1", "b = 2"]
     # ```
-    getter lines : Array(String) { code.split(/\r?\n/) }
+    #
+    # NOTE: Invalid UTF-8 bytes (i.e. within the text of an ECR template) are
+    # replaced with `Char::REPLACEMENT`, since regexes can't be matched against
+    # them. That doesn't affect the column numbers.
+    getter lines : Array(String) { code.scrub.split(/\r?\n/) }
 
     # Tokens of the code, up to the first syntax error (if any).
     # Shared by the rules, so that the code gets tokenized only once.

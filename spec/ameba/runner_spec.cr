@@ -856,6 +856,23 @@ module Ameba
           File.read(path).should eq "foo.match!(/x/)\n"
         end
       end
+
+      it "reports the issues of a template, respecting the inline directives" do
+        source = Source.new <<-ECR, "invalid.ecr"
+          <p>na\xEFve foo</p>
+          <p>na\xEFve foo</p> <%# ameba:disable Layout/LineLength %>
+          ECR
+        rule = Rule::Layout::LineLength.new
+        rule.enabled = true
+        rule.max_length = 10
+
+        runner = Runner.new([rule] of Rule::Base, [source], formatter, default_severity).run
+        runner.crashed?.should be_false
+
+        source.issues
+          .map { |issue| {issue.location.try(&.line_number), issue.disabled?} }
+          .should eq [{1, false}, {2, true}]
+      end
     end
 
     describe "#run when the corrected code can't be written" do
