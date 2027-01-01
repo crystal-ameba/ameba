@@ -14,7 +14,7 @@ module Ameba::Rule::Metrics
   class ParameterLists < Base
     properties do
       since_version "1.8.0"
-      description "Disallows methods and proc literals with a parameter list count higher than `MaxParameters` and `MaxOptionalParameters`. Named arguments can optionally be excluded from the total count."
+      description "Disallows methods and proc literals with a parameter list count higher than `MaxParameters` and `MaxOptionalParameters`"
       enabled false
       max_parameters 5
       max_optional_parameters 3
