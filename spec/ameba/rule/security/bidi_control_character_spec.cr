@@ -92,6 +92,13 @@ module Ameba::Rule::Security
         CRYSTAL
     end
 
+    it "fails if there is a character in a spec file" do
+      expect_issue subject, <<-CRYSTAL, msg: msg, path: "source_spec.cr"
+        x = "a#{override}b"
+            # ^ error: %{msg}
+        CRYSTAL
+    end
+
     it "fails if there is a character in a template" do
       expect_issue subject, <<-ECR, msg: msg, path: "source.ecr"
         <p>a#{override}b</p>
