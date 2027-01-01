@@ -1780,6 +1780,22 @@
         }
       }
     },
+    "Security/BidiControlCharacter": {
+      "$ref": "#/$defs/BaseRule",
+      "$comment": "https://crystal-ameba.org/api/master/Ameba/Rule/Security/BidiControlCharacter.html",
+      "title": "Security/BidiControlCharacter",
+      "description": "Disallows bidirectional control characters in source text",
+      "properties": {
+        "SinceVersion": {
+          "type": "string",
+          "default": "1.8.0"
+        },
+        "Severity": {
+          "$ref": "#/$defs/Severity",
+          "default": "Warning"
+        }
+      }
+    },
     "Style/ArrayLiteralSyntax": {
       "$ref": "#/$defs/BaseRule",
       "$comment": "https://crystal-ameba.org/api/master/Ameba/Rule/Style/ArrayLiteralSyntax.html",
