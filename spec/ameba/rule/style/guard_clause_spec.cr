@@ -632,6 +632,14 @@ module Ameba::Rule::Style
               work
             end
           end
+
+          def func
+            # café
+            if !foo.!
+          # ^^ error: Use a guard clause (`return if foo.!`) instead of [...]
+              work
+            end
+          end
           CRYSTAL
 
         expect_correction source, <<-CRYSTAL
@@ -652,7 +660,36 @@ module Ameba::Rule::Style
               work
            #{trailing_whitespace}
           end
+
+          def func
+            # café
+            return if foo.!
+              work
+           #{trailing_whitespace}
+          end
           CRYSTAL
+      end
+
+      it "reports and does not autocorrect a trailing `if` with postfix negation" do
+        source = expect_issue subject, <<-CRYSTAL
+          def func
+            if foo.bar.!
+          # ^^ error: Use a guard clause (`return if foo.bar`) instead of [...]
+              work
+            end
+          end
+
+          def func
+            # café
+            if (foo || bar).!
+          # ^^ error: Use a guard clause (`return if (foo || bar)`) instead of [...]
+              work
+            end
+          end
+          CRYSTAL
+
+        source.issues.none?(&.correctable?).should be_true
+        expect_no_corrections source
       end
 
       it "suggests `if` when the `else` guard flips a top-level negated `if`" do

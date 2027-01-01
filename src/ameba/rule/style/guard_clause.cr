@@ -45,6 +45,14 @@ module Ameba::Rule::Style
   # ok
   # ```
   #
+  # NOTE: Trailing conditionals without an `else` branch whose body is a single
+  # `raise`, `return`, `exit`, or `abort` are accepted, since rewriting them
+  # into a negated early `return` does not improve clarity.
+  #
+  # NOTE: Conditionals whose guard clause would produce an `unless` with a
+  # compound negated condition such as `a && !b` are skipped to avoid
+  # conflicting with `Style/NegatedConditionsInUnless`.
+  #
   # YAML configuration example:
   #
   # ```
@@ -115,7 +123,7 @@ module Ameba::Rule::Style
       example = "#{scope_exiting_keyword} #{conditional_keyword} #{cond_code}"
       # TODO: check if example is too long for single line
 
-      if node.else.is_a?(Crystal::Nop)
+      if correctable?(source, node, not_loc)
         return unless end_end_loc = node.end_location
 
         end_loc = end_end_loc.adjust(column_number: {{ 1 - "end".size }})
@@ -130,6 +138,14 @@ module Ameba::Rule::Style
       else
         issue_for(keyword_loc, keyword_end_loc, MSG % example)
       end
+    end
+
+    private def correctable?(source, node, not_loc)
+      return false unless node.else.is_a?(Crystal::Nop)
+      return true unless not_loc
+
+      # Postfix negation (`foo.!`) starts with its receiver
+      source.code[source.pos(not_loc)]? == '!'
     end
 
     private def resolve_condition(cond, conditional_keyword)
