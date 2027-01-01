@@ -225,6 +225,17 @@ module Ameba::AST
     end
   end
 
+  describe "#add_argument" do
+    it "adds a new argument with its variable to the scope" do
+      scope = Scope.new(as_node("def foo(a); end"))
+      argument = scope.add_argument(Crystal::Arg.new("b"))
+
+      scope.arguments.map(&.name).should eq %w[a b]
+      scope.arguments.map(&.variable).should eq scope.variables
+      argument.variable.argument?.should be_true
+    end
+  end
+
   describe "#add_out_variable" do
     it "declares and assigns the out variable" do
       node = as_node("foo(out x)").as(Crystal::Call)

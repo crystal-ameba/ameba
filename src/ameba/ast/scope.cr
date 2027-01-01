@@ -19,7 +19,13 @@ module Ameba::AST
     getter references : Array(Reference) { [] of Reference }
 
     # Link to the arguments in current scope
-    getter arguments : Array(Argument) { [] of Argument }
+    getter arguments : Array(Argument) do
+      arguments = [] of Argument
+      each_argument_node(node) do |arg|
+        arguments << Argument.new(arg, variables[arguments.size])
+      end
+      arguments
+    end
 
     # Link to the instance variables used in current scope
     getter ivariables : Array(InstanceVariable) { [] of InstanceVariable }
@@ -52,28 +58,30 @@ module Ameba::AST
       # Some arguments (i.e. unpacked block arguments, or macro's double splat
       # and block arguments) are visited after the body, so they need to be
       # registered before they're referenced
-      add_arguments(node)
+      each_argument_node(node) { |arg| add_argument_variable(arg) }
     end
 
-    private def add_arguments(node : Crystal::Def | Crystal::Macro)
-      node.args.each { |arg| add_argument(arg) }
-      node.double_splat.try { |arg| add_argument(arg) }
-      node.block_arg.try { |arg| add_argument(arg) }
+    private def each_argument_node(node : Crystal::Def | Crystal::Macro, &)
+      node.args.each { |arg| yield arg }
+      node.double_splat.try { |arg| yield arg }
+      node.block_arg.try { |arg| yield arg }
     end
 
-    private def add_arguments(node : Crystal::FunDef)
-      node.args.each { |arg| add_argument(arg) }
+    private def each_argument_node(node : Crystal::FunDef, &)
+      node.args.each { |arg| yield arg }
     end
 
-    private def add_arguments(node : Crystal::ProcLiteral)
-      add_arguments(node.def)
+    private def each_argument_node(node : Crystal::ProcLiteral, &)
+      each_argument_node(node.def) { |arg| yield arg }
     end
 
-    private def add_arguments(node : Crystal::Block)
-      all_block_args(node).each { |arg| add_argument(arg) }
+    private def each_argument_node(node : Crystal::Block, &)
+      return if node.args.empty?
+
+      all_block_args(node).each { |arg| yield arg }
     end
 
-    private def add_arguments(node : Crystal::ASTNode)
+    private def each_argument_node(node : Crystal::ASTNode, &)
     end
 
     # Creates a new variable in the current scope.
@@ -123,6 +131,25 @@ module Ameba::AST
       variable.tap(&.assign(node, self))
     end
 
+    private def add_argument_variable(node) : Variable
+      Variable.new(argument_var(node), self, argument: true).tap do |var|
+        variables << var
+      end
+    end
+
+    private def argument_var(node) : Crystal::Var
+      case node
+      when Crystal::Var
+        node
+      when Crystal::Arg
+        var = Crystal::Var.new(node.name).at(node)
+        var.location = node.name_location if node.name_location
+        var
+      else
+        raise ArgumentError.new("Invalid node")
+      end
+    end
+
     # Creates a new argument in the current scope.
     #
     # ```
@@ -130,10 +157,7 @@ module Ameba::AST
     # scope.add_argument(arg_node)
     # ```
     def add_argument(node) : Argument
-      var = add_variable(Crystal::Var.new(node.name).at(node))
-      var.node.location = node.name_location if node.name_location
-
-      Argument.new(node, var).tap do |arg|
+      Argument.new(node, add_argument_variable(node)).tap do |arg|
         arguments << arg
       end
     end

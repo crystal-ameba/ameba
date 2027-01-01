@@ -2,6 +2,9 @@ module Ameba::AST
   # Represents the existence of the local variable.
   # Holds the var node and variable assignments.
   class Variable
+    # Returns `true` if the variable is an argument of its scope.
+    getter? argument : Bool
+
     # List of the assignments of this variable.
     getter assignments : Array(Assignment) { [] of Assignment }
 
@@ -22,7 +25,7 @@ module Ameba::AST
     # ```
     # Variable.new(node, scope)
     # ```
-    def initialize(@node, @scope)
+    def initialize(@node, @scope, *, @argument = false)
     end
 
     # Returns `true` if it is a special variable, i.e `$?`.

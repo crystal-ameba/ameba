@@ -42,6 +42,18 @@ module Ameba::AST
       end
     end
 
+    describe "#argument?" do
+      it "returns true if the variable is an argument" do
+        def_scope = Scope.new(as_node("def foo(a, &b); end"))
+        def_scope.variables.map(&.argument?).should eq [true, true]
+      end
+
+      it "returns false otherwise" do
+        variable = Variable.new(var_node, scope)
+        variable.argument?.should be_false
+      end
+    end
+
     describe "#assign" do
       assign_node = as_node("foo=1")
 
