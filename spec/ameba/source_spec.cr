@@ -69,6 +69,18 @@ module Ameba
       end
     end
 
+    describe "#lines" do
+      it "splits the code by new line characters" do
+        Source.new("a\nb\r\n\n").lines.should eq ["a", "b", "", ""]
+      end
+
+      it "replaces invalid bytes, keeping the number of characters" do
+        source = Source.new("<p>\xEFfoo</p>\n\xE2\x80bar", "source.ecr")
+        source.lines.should eq ["<p>\uFFFDfoo</p>", "\uFFFD\uFFFDbar"]
+        source.lines.map(&.size).should eq source.code.split('\n').map(&.size)
+      end
+    end
+
     describe "#pos" do
       it "works" do
         source = Source.new <<-CRYSTAL
