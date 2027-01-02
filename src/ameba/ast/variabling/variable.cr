@@ -14,6 +14,8 @@ module Ameba::AST
     # Scope of this variable.
     getter scope : Scope
 
+    @overwrites : Hash(UInt64, {Int32, Int32?})?
+
     delegate location, end_location, name, to_s,
       to: @node
 
@@ -184,6 +186,57 @@ module Ameba::AST
       else
         false
       end
+    end
+
+    # Returns `true` if the value the variable had on entering its scope (i.e.
+    # as an argument) is replaced by an assignment before the given *node*.
+    #
+    # ```
+    # def foo(bar)
+    #   bar = 1
+    #   baz(bar) # the argument is overwritten
+    # end
+    # ```
+    def overwritten_before?(node : Crystal::ASTNode) : Bool
+      !first_after_overwrite(node).nil?
+    end
+
+    # Returns the index of the first of the `assignments` whose value
+    # the given *node* might read: the earlier ones are replaced before it.
+    #
+    # NOTE: The *node* might read the later ones too, i.e. within a loop.
+    def first_readable(node : Crystal::ASTNode) : Int32
+      return 0 if assignments.size < 2
+
+      first_after_overwrite(node) || 0
+    end
+
+    # Returns the index of the first of the `assignments` that is still there
+    # once the one at the *overwrite* index has run: an inner scope (i.e.
+    # a block) might run after it, so what it assigns isn't replaced by
+    # an overwrite located outside of it.
+    def first_kept_by(overwrite : Int32) : Int32
+      scope = assignments[overwrite].scope
+
+      (0...overwrite).find do |index|
+        other = assignments[index].scope
+        !(scope.same?(other) || scope.nested_in?(other))
+      end || overwrite
+    end
+
+    # Assignments are only ever added, so the next question
+    # about the same *node* looks at the new ones only.
+    private def first_after_overwrite(node) : Int32?
+      overwrites = @overwrites ||= {} of UInt64 => {Int32, Int32?}
+      checked, first = overwrites[node.object_id]? || {0, nil}
+
+      overwrite = (checked...assignments.size).reverse_each.find do |index|
+        assignments[index].replaces?(node)
+      end
+      first = first_kept_by(overwrite) if overwrite
+
+      overwrites[node.object_id] = {assignments.size, first}
+      first
     end
 
     # Returns `true` if the name starts with '_', `false` if not.

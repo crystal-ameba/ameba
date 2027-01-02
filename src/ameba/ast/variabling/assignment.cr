@@ -14,6 +14,9 @@ module Ameba::AST
     # A scope assignment belongs to
     getter scope : Scope
 
+    # The list of statements this assignment is one of, if known.
+    getter statements : StatementList?
+
     delegate location, end_location, to_s,
       to: @node
 
@@ -22,7 +25,7 @@ module Ameba::AST
     # ```
     # Assignment.new(node, variable, scope)
     # ```
-    def initialize(@node, @variable, @scope)
+    def initialize(@node, @variable, @scope, @statements = nil)
     end
 
     # Returns the node of the assigned value, or `nil` if there is none (i.e.
@@ -53,6 +56,19 @@ module Ameba::AST
     # Returns the node of the assigned value, or raises if there is none.
     def value : Crystal::ASTNode
       value? || raise "Assignment has no value: #{self}"
+    end
+
+    # Returns `true` if this assignment always runs before the given *node*
+    # does, replacing the value the variable had: it's a statement of the list
+    # the *node* belongs to a later statement of.
+    #
+    # ```
+    # foo = 1
+    # foo = 2 if bar
+    # baz(foo) # the first assignment replaces the value, the second might
+    # ```
+    def replaces?(node : Crystal::ASTNode) : Bool
+      !!statements.try(&.in_order?(@node, node))
     end
 
     # Returns `true` if the variable is referenced within an inner scope

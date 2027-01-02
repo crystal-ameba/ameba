@@ -4,6 +4,12 @@ private def values_at_foo(source, name = "a")
   at_foo_call(source, &.find_variable(name).try(&.assignments.map(&.value?.to_s)))
 end
 
+private def replaced_at_foo(source, name = "a")
+  at_foo_call(source) do |scope, call|
+    scope.find_variable(name).try(&.assignments.map(&.replaces?(call)))
+  end
+end
+
 module Ameba::AST
   describe Assignment do
     node = Crystal::NilLiteral.new
@@ -60,6 +66,37 @@ module Ameba::AST
         expect_raises(Exception, "Assignment has no value") do
           Assignment.new(as_node("foo : Int32"), variable, scope).value
         end
+      end
+    end
+
+    describe "#replaces?" do
+      it "is true for a later statement of the same list" do
+        replaced_at_foo("a = 1\nfoo(a)").should eq [true]
+      end
+
+      it "is true for a node nested within a later statement" do
+        replaced_at_foo("a = 1\nbar { baz(foo(a)) if bat }").should eq [true]
+      end
+
+      it "is true for a multiple assignment with a value for each target" do
+        replaced_at_foo("a, b = 1, 2\nfoo(a)").should eq [true]
+      end
+
+      it "is false for a multiple assignment with a single value" do
+        replaced_at_foo("a, b = bar\nfoo(a)").should eq [false]
+      end
+
+      it "is false for an assignment nested within an earlier statement" do
+        replaced_at_foo("a = 1 if bar\nfoo(a)").should eq [false]
+        replaced_at_foo("bar && (a = 1)\nfoo(a)").should eq [false]
+      end
+
+      it "is false for an operator assignment" do
+        replaced_at_foo("a = 1\na += 2\nfoo(a)").should eq [true, false]
+      end
+
+      it "is false if the list of statements is not known" do
+        Assignment.new(node, variable, scope).replaces?(node).should be_false
       end
     end
 
