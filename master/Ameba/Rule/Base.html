@@ -1551,14 +1551,14 @@ that are tested by this rule, it should add an issue.</p>
   </h2>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/json_schema/rule.cr#L287" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/json_schema/rule.cr#L287" target="_blank">
         ameba/json_schema/rule.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L33" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L33" target="_blank">
         ameba/rule/base.cr
       </a>
     
@@ -1685,6 +1685,13 @@ that are tested by this rule, it should add an issue.</p>
         <a href="#excluded%3F%28source%2Croot%3DDir.current%29-instance-method" class="signature"><strong>#excluded?</strong>(source, root = <span class="t">Dir</span>.current)</a>
         
           <div class="summary"><p>Checks whether the source is excluded from this rule.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#excluded_paths%28root%3DDir.current%29%3ASet%28Path%29-instance-method" class="signature"><strong>#excluded_paths</strong>(root = <span class="t">Dir</span>.current) : Set(Path)</a>
+        
+          <div class="summary"><p>Returns the paths excluded from this rule, which is the <code>excluded</code> ones expanded, along with the files matching them as wildcards.</p></div>
         
       </li>
     
@@ -1838,7 +1845,7 @@ that are tested by this rule, it should add an issue.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L139" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L156" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1862,7 +1869,7 @@ can't be described either.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L34" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L34" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1884,7 +1891,7 @@ can't be described either.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L130" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L147" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1917,7 +1924,7 @@ can't be described either.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L121" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L138" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1976,7 +1983,7 @@ source.valid?</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L57" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L57" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1995,12 +2002,38 @@ source.valid?</code></pre>
 It searches for a path in <code>excluded</code> property which matches
 the one of the given source.</p>
 <pre><code class="language-crystal">my_rule.excluded?(source) <span class="c"># =&gt; true or false</span></code></pre>
+<p><span class="flag purple">NOTE</span>  The runner doesn't call this method, it takes <code><a href="../../Ameba/Rule/Base.html#excluded_paths%28root%3DDir.current%29%3ASet%28Path%29-instance-method">#excluded_paths</a></code>
+of each rule once instead, which is the one to override.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L99" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L102" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="excluded_paths(root=Dir.current):Set(Path)-instance-method">
+      <div class="signature">
+        
+        def <strong>excluded_paths</strong>(root = <span class="t">Dir</span>.current) : Set(Path)
+
+        <a class="method-permalink" href="#excluded_paths%28root%3DDir.current%29%3ASet%28Path%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns the paths excluded from this rule, which is the <code>excluded</code>
+ones expanded, along with the files matching them as wildcards.</p>
+<pre><code class="language-crystal">my_rule.excluded <span class="o">=</span> <span class="t">Set</span>{<span class="s">&quot;spec/*_spec.cr&quot;</span>}
+my_rule.excluded_paths <span class="c"># =&gt; Set{Path[&quot;/project/spec/foo_spec.cr&quot;], ...}</span></code></pre>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L113" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2028,7 +2061,7 @@ the one of the given source.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L88" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L88" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2080,7 +2113,7 @@ the one of the given source.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L73" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L73" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2103,7 +2136,7 @@ usual rules.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L114" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L131" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2124,7 +2157,7 @@ usual rules.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L47" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L47" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2148,7 +2181,7 @@ that are tested by this rule, it should add an issue.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/rule/base.cr#L42" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/4e893e7/src/ameba/rule/base.cr#L42" target="_blank">View source</a>]
         
       </div>
     </div>
