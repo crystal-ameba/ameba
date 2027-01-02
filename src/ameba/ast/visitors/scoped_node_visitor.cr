@@ -15,8 +15,7 @@ module Ameba::AST
   # Unlike the `ScopeVisitor`:
   #
   # - only the methods, blocks and procs introduce a scope
-  # - only the assignments with a value are recorded (see `Assignment#value`),
-  #   each with the list of statements it's one of (see `Assignment#replaces?`)
+  # - only the assignments with a value are recorded (see `Assignment#value`)
   # - the variable references are not recorded
   # - the macro code is not visited
   class ScopedNodeVisitor < Crystal::Visitor
@@ -38,7 +37,6 @@ module Ameba::AST
 
     # The nodes being visited, the outermost first
     @visited_nodes = [] of Crystal::ASTNode
-    @statement_lists = {} of UInt64 => StatementList
 
     # Creates a new visitor, which passes the nodes of the *source*
     # to the `test(source, node, scope)` method of the *rule*.
@@ -73,8 +71,7 @@ module Ameba::AST
       return unless target.is_a?(Crystal::Var)
 
       variable = declare_variable(target)
-      assignment =
-        Assignment.new(node, variable, @current_scope, statement_list(node))
+      assignment = Assignment.new(node, variable, @current_scope)
 
       variable.assignments << assignment if assignment.value?
     end
@@ -197,25 +194,6 @@ module Ameba::AST
     private def declare_variable(node : Crystal::Var) : Variable
       @current_scope.find_variable(node.name) ||
         @current_scope.add_variable(node)
-    end
-
-    # Returns the list of statements the assignment *node* is one of - being
-    # visited, it's the last one of the visited nodes.
-    #
-    # NOTE: `foo += 1` and `foo, bar = baz` (might) keep a part of the value
-    #       the variable had, instead of replacing it.
-    private def statement_list(node) : StatementList?
-      case node
-      when Crystal::Assign
-      when Crystal::MultiAssign
-        return unless node.values.size == node.targets.size
-      else
-        return
-      end
-
-      return unless list = @visited_nodes[-2]?.as?(Crystal::Expressions)
-
-      @statement_lists[list.object_id] ||= StatementList.new(list)
     end
   end
 end

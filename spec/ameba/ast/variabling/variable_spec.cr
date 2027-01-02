@@ -1,17 +1,5 @@
 require "../../../spec_helper"
 
-private def overwritten_at_foo?(source, name = "a")
-  at_foo_call(source) do |scope, call|
-    scope.find_variable(name).try(&.overwritten_before?(call))
-  end
-end
-
-private def first_readable_at_foo(source, name = "a")
-  at_foo_call(source) do |scope, call|
-    scope.find_variable(name).try(&.first_readable(call))
-  end
-end
-
 module Ameba::AST
   describe Variable do
     var_node = Crystal::Var.new("foo")
@@ -178,72 +166,6 @@ module Ameba::AST
       it "is true if variable is a black hole" do
         variable = Variable.new(Crystal::Var.new("_"), scope)
         variable.ignored?.should be_true
-      end
-    end
-
-    describe "#overwritten_before?" do
-      {
-        "a method"             => "def bar(a)\n  a = 1\n  foo(a)\nend",
-        "a method with rescue" => "def bar(a)\n  a = 1\n  foo(a)\nrescue\n  0\nend",
-        "a branch"             => "def bar(a)\n  if b\n    a = 1\n    foo(a)\n  end\nend",
-        "a rescue branch"      => "def bar(a)\n  b\nrescue\n  a = 1\n  foo(a)\nend",
-        "a loop"               => "def bar(a)\n  while b\n    a = 1\n    foo(a)\n  end\nend",
-        "a block"              => "def bar(a)\n  spawn do\n    a = 1\n    foo(a)\n  end\nend",
-        "its own block"        => "bar do |a|\n  a = 1\n  foo(a)\nend",
-      }.each do |place, code|
-        it "is true for the later statements of #{place}" do
-          overwritten_at_foo?(code).should be_true
-        end
-      end
-
-      {
-        "a branch"             => "def bar(a)\n  if b\n    c\n    a = 1\n  end\n  foo(a)\nend",
-        "a suffix condition"   => "def bar(a)\n  a = 1 if b\n  foo(a)\nend",
-        "a block"              => "def bar(a)\n  b do\n    c\n    a = 1\n  end\n  foo(a)\nend",
-        "the other branch"     => "def bar(a)\n  if b\n    a = 1\n    c\n  else\n    foo(a)\n  end\nend",
-        "the rescued body"     => "def bar(a)\n  begin\n    a = 1\n    b\n  rescue\n    foo(a)\n  end\nend",
-        "the body with ensure" => "def bar(a)\n  a = 1\n  b\nensure\n  foo(a)\nend",
-      }.each do |place, code|
-        it "is false if assigned within #{place}" do
-          overwritten_at_foo?(code).should be_false
-        end
-      end
-
-      it "is false if not assigned" do
-        overwritten_at_foo?("def bar(a)\n  foo(a)\nend").should be_false
-      end
-    end
-
-    describe "#first_readable" do
-      it "returns the index of the last assignment replacing the value" do
-        first_readable_at_foo("a = 1\na = 2\na = 3 if bar\nfoo(a)").should eq 1
-      end
-
-      it "returns 0 if none of the assignments replaces the value" do
-        first_readable_at_foo("a = 1 if bar\na = 2 if baz\nfoo(a)").should eq 0
-      end
-
-      it "takes the assignments made since the last time into account" do
-        indexes = [] of Int32
-        ScopedNodeVisitor.new(as_node("a = 1\n2.times do\n  foo(a)\n  a = 2\n  foo(a)\nend")) do |node, foo_scope|
-          next unless node.is_a?(Crystal::Call) && node.name == "foo"
-
-          variable = foo_scope.find_variable("a").should_not be_nil
-          indexes << variable.first_readable(node.args.first)
-        end
-        indexes.should eq [0, 1]
-      end
-    end
-
-    describe "#first_kept_by" do
-      it "returns the index of the overwrite" do
-        at_foo_call("a = 1\na = 2\nfoo(a)", &.find_variable("a").try(&.first_kept_by(1)))
-          .should eq 1
-      end
-
-      it "returns the index of an earlier assignment made within a block" do
-        at_foo_call("a = 1\nbar { a = 2 }\na = 3\nfoo(a)", &.find_variable("a").try(&.first_kept_by(2)))
-          .should eq 1
       end
     end
 
