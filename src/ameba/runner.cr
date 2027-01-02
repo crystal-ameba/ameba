@@ -183,7 +183,7 @@ module Ameba
       paths = ({} of Rule::Base => Set(Path)).compare_by_identity
 
       rules.each do |rule|
-        paths[rule] = rule.excluded_paths(root) if rule.excluded
+        paths[rule] = rule.excluded_paths(root)
       end
       paths
     end

@@ -96,6 +96,9 @@ module Ameba::Rule
     # ```
     # my_rule.excluded?(source) # => true or false
     # ```
+    #
+    # NOTE: The runner doesn't call this method, it takes `#excluded_paths`
+    #       of each rule once instead, which is the one to override.
     def excluded?(source, root = Dir.current)
       excluded_paths(root).includes?(source.fullpath)
     end
