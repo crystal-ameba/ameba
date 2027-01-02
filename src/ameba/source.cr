@@ -75,6 +75,7 @@ module Ameba
       @lines = nil
       @line_offsets = nil
       @tokens = nil
+      @constants = nil
     end
 
     # Returns lines of code split by new line character.
@@ -127,6 +128,10 @@ module Ameba
     # source.ast
     # ```
     getter ast : Crystal::ASTNode { parse(code) }
+
+    # Constants and aliases defined in the code.
+    # They're collected only once, on the first use.
+    getter constants : AST::ConstantTable { AST::ConstantTable.new(ast) }
 
     private def parse(code) : Crystal::ASTNode
       if ecr?

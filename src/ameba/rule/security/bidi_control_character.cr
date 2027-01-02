@@ -8,6 +8,8 @@ module Ameba::Rule::Security
   # A character with no text after it on its line is not reported: it has
   # nothing to reorder.
   #
+  # NOTE: Unlike the other security rules, this one checks the spec files too.
+  #
   # For example, this is considered invalid, where `<U+202E>` stands for
   # the character itself:
   #
@@ -27,7 +29,9 @@ module Ameba::Rule::Security
   # Security/BidiControlCharacter:
   #   Enabled: true
   # ```
-  class BidiControlCharacter < Base
+  #
+  # Reference: [CWE-94](https://cwe.mitre.org/data/definitions/94.html)
+  class BidiControlCharacter < Rule::Base
     properties do
       since_version "1.8.0"
       description "Disallows bidirectional control characters in source text"

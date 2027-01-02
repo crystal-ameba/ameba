@@ -84,5 +84,31 @@ module Ameba::AST
         node
       end
     end
+
+    # Returns the node of the value assigned to the variable, or `nil` if
+    # there is none (i.e. `rescue foo`), or it's not a node on its own
+    # (i.e. an unpacked one in `foo, bar = baz`).
+    #
+    # ```
+    # foo = 1         # => 1
+    # foo += 2        # => 2
+    # foo, bar = 3, 4 # => 3
+    # ```
+    def value_node : Crystal::ASTNode?
+      case assign = node
+      when Crystal::Assign, Crystal::OpAssign, Crystal::TypeDeclaration
+        assign.value
+      when Crystal::MultiAssign
+        targets, values = assign.targets, assign.values
+        return unless targets.size == values.size
+
+        targets.each_with_index do |target, index|
+          # the splat ones are assigned an array of the values
+          next unless target.is_a?(Crystal::Var)
+
+          return values[index] if target.name == variable.name
+        end
+      end
+    end
   end
 end

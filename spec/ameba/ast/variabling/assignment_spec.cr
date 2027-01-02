@@ -108,5 +108,48 @@ module Ameba::AST
         variable.assignments.map(&.address_taken_before?).should eq [false, true]
       end
     end
+
+    describe "#value_node" do
+      foo = Variable.new(Crystal::Var.new("foo"), scope)
+
+      it "returns the value of an assignment" do
+        assignment = Assignment.new(as_node("foo = 1"), foo, scope)
+        assignment.value_node.to_s.should eq "1"
+      end
+
+      it "returns the value of an operator assignment" do
+        op_assign = Crystal::OpAssign.new(foo.node, "+", Crystal::NumberLiteral.new(1))
+        assignment = Assignment.new(op_assign, foo, scope)
+        assignment.value_node.to_s.should eq "1"
+      end
+
+      it "returns the value of a type declaration" do
+        assignment = Assignment.new(as_node("foo : Int32 = 1"), foo, scope)
+        assignment.value_node.to_s.should eq "1"
+      end
+
+      it "returns the respective value of a multiple assignment" do
+        assignment = Assignment.new(as_node("bar, foo = 1, 2"), foo, scope)
+        assignment.value_node.to_s.should eq "2"
+      end
+
+      it "returns nil if the value is unpacked" do
+        assignment = Assignment.new(as_node("bar, foo = baz"), foo, scope)
+        assignment.value_node.should be_nil
+      end
+
+      it "returns nil if the variable is a splat one" do
+        assignment = Assignment.new(as_node("bar, *foo = 1, 2"), foo, scope)
+        assignment.value_node.should be_nil
+      end
+
+      it "returns nil if there is no value" do
+        assignment = Assignment.new(as_node("foo : Int32"), foo, scope)
+        assignment.value_node.should be_nil
+
+        assignment = Assignment.new(as_node("foo = uninitialized Int32"), foo, scope)
+        assignment.value_node.should be_nil
+      end
+    end
   end
 end

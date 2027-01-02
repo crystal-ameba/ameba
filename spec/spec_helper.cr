@@ -313,6 +313,16 @@ module Ameba
     end
   end
 
+  class SecurityRule < Rule::Security::Base
+    properties do
+      description "Sample security rule"
+    end
+
+    def test(source)
+      issue_for({1, 1}, "Insecure code")
+    end
+  end
+
   class AtoAA < Rule::Base
     include AST::Util
 
