@@ -35,18 +35,23 @@ module Ameba::AST
       end
     end
 
-    def initialize(node, reference : String)
-      # Matches *reference* as a whole identifier, so that i.e. `b` isn't
+    def initialize(node, @reference : String)
+      super(node)
+    end
+
+    # Built on the first read, as most of the nodes have no macros at all
+    private getter regex : Regex do
+      # Matches the reference as a whole identifier, so that i.e. `b` isn't
       # found within `blk`, `@b`, or `b?`, but still within `b.foo` or `b != c`.
       #
       # Method names (`a.b`, `a&.b`, `def b`, `macro b`), named arguments
       # (`a(b: 1)`) and named-tuple keys (`{b: 1}`) are skipped, while
       # ranges (`1..b`) and paths (`b::C`) aren't.
-      super(node, /
+      /
         (?<![\p{L}\p{N}_@$]|[^.]\.|^\.|\bdef\s|\bmacro\s)
-        #{Regex.escape(reference)}
+        #{Regex.escape(@reference)}
         (?![\p{L}\p{N}_?]|!(?![=~])|:(?!:))
-        /x)
+        /x
     end
 
     # Returns `true` if the variable is referenced within the node
@@ -56,7 +61,7 @@ module Ameba::AST
 
     # Returns `true` if the macro code *node* references the variable
     protected def macro_code_matches?(node : Crystal::ASTNode) : Bool
-      StringValues.new(node).values.any?(&.matches?(@regex))
+      StringValues.new(node).values.any?(&.matches?(regex))
     end
   end
 end
