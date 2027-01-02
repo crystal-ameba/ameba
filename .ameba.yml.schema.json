@@ -1780,6 +1780,30 @@
         }
       }
     },
+    "Security/TlsVerificationDisabled": {
+      "$ref": "#/$defs/BaseRule",
+      "$comment": "https://crystal-ameba.org/api/master/Ameba/Rule/Security/TlsVerificationDisabled.html",
+      "title": "Security/TlsVerificationDisabled",
+      "description": "Disallows turning off TLS certificate verification",
+      "properties": {
+        "SinceVersion": {
+          "type": "string",
+          "default": "1.8.0"
+        },
+        "MinConfidence": {
+          "type": "string",
+          "default": "high"
+        },
+        "OptInNamePattern": {
+          "type": "string",
+          "default": "insecure|unsafe|unverified|(no|skip)_?verif"
+        },
+        "Severity": {
+          "$ref": "#/$defs/Severity",
+          "default": "Warning"
+        }
+      }
+    },
     "Security/BidiControlCharacter": {
       "$ref": "#/$defs/BaseRule",
       "$comment": "https://crystal-ameba.org/api/master/Ameba/Rule/Security/BidiControlCharacter.html",

@@ -297,6 +297,16 @@ module Ameba
     end
   end
 
+  class SecurityRule < Rule::Security::Base
+    properties do
+      description "Sample security rule"
+    end
+
+    def test(source, node : Crystal::Call, scope : AST::Scope)
+      issue_for(node, node.name)
+    end
+  end
+
   class AtoAA < Rule::Base
     include AST::Util
 

@@ -27,7 +27,7 @@ module Ameba::Rule::Security
   # Security/BidiControlCharacter:
   #   Enabled: true
   # ```
-  class BidiControlCharacter < Base
+  class BidiControlCharacter < Rule::Base
     properties do
       since_version "1.8.0"
       description "Disallows bidirectional control characters in source text"
