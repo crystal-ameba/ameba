@@ -502,6 +502,18 @@ def as_nodes(source, *, wants_doc = false)
   Ameba::TestNodeVisitor.new(as_node(source, wants_doc: wants_doc))
 end
 
+# Yields the scope of the `foo` call within the *source*, as constructed
+# by the `ScopedNodeVisitor` up to that call, together with the call itself.
+def at_foo_call(source, &block : Ameba::AST::Scope, Crystal::Call -> T) forall T
+  result = nil
+  Ameba::AST::ScopedNodeVisitor.new(as_node(source)) do |node, scope|
+    if node.is_a?(Crystal::Call) && node.name == "foo"
+      result = block.call(scope, node)
+    end
+  end
+  result.should_not be_nil
+end
+
 # Yields paths to temporary source files, deleting whatever got created there.
 def with_temp_files(count, &)
   paths = Array.new(count) { File.tempname("source", ".cr") }
