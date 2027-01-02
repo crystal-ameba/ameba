@@ -27,6 +27,8 @@ module Ameba::Rule::Style
   #   Enabled: true
   # ```
   class NegatedConditionsInUnless < Base
+    include AST::Util
+
     properties do
       since_version "0.2.0"
       description "Disallows negated conditions in `unless`"
@@ -78,19 +80,6 @@ module Ameba::Rule::Style
       return unless token.value == Crystal::Keyword::UNLESS
 
       node_location.seek(token.location)
-    end
-
-    private def negated_condition?(node)
-      case node
-      when Crystal::BinaryOp
-        negated_condition?(node.left) || negated_condition?(node.right)
-      when Crystal::Expressions
-        node.expressions.any? { |exp| negated_condition?(exp) }
-      when Crystal::Not
-        true
-      else
-        false
-      end
     end
   end
 end

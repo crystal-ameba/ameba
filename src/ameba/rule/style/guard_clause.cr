@@ -45,6 +45,14 @@ module Ameba::Rule::Style
   # ok
   # ```
   #
+  # NOTE: Trailing conditionals without an `else` branch whose body is a single
+  # `raise`, `return`, `exit`, or `abort` are accepted, since rewriting them
+  # into a negated early `return` does not improve clarity.
+  #
+  # NOTE: Conditionals whose guard clause would produce an `unless` with a
+  # compound negated condition such as `a && !b` are skipped to avoid
+  # conflicting with `Style/NegatedConditionsInUnless`.
+  #
   # YAML configuration example:
   #
   # ```
@@ -86,12 +94,14 @@ module Ameba::Rule::Style
     def test(source, node : Crystal::If | Crystal::Unless)
       return if accepted_form?(source, node, ending: false)
 
-      case
-      when code = guard_clause_source(source, node.then)
-        report_issue(source, node, code, keyword(node))
-      when code = guard_clause_source(source, node.else)
-        report_issue(source, node, code, opposite_keyword(node))
+      if (code = guard_clause_source(source, node.then)) &&
+         report_issue(source, node, code, keyword(node))
+        return
       end
+
+      return unless code = guard_clause_source(source, node.else)
+
+      report_issue(source, node, code, opposite_keyword(node))
     end
 
     private def check_ending_if(source, node)
@@ -101,15 +111,19 @@ module Ameba::Rule::Style
     end
 
     private def report_issue(source, node, scope_exiting_keyword, conditional_keyword)
+      return unless resolved = resolve_condition(node.cond, conditional_keyword)
+
+      cond, conditional_keyword, not_loc = resolved
+
       return unless keyword_loc = node.location
-      return unless cond_code = node_source(node.cond, source.lines)
+      return unless cond_code = node_source(cond, source.lines)
 
       keyword_end_loc = keyword_loc.adjust(column_number: keyword(node).size - 1)
 
       example = "#{scope_exiting_keyword} #{conditional_keyword} #{cond_code}"
       # TODO: check if example is too long for single line
 
-      if node.else.is_a?(Crystal::Nop)
+      if correctable?(source, node, not_loc)
         return unless end_end_loc = node.end_location
 
         end_loc = end_end_loc.adjust(column_number: {{ 1 - "end".size }})
@@ -118,10 +132,32 @@ module Ameba::Rule::Style
           replacement = "#{scope_exiting_keyword} #{conditional_keyword}"
 
           corrector.replace(keyword_loc, keyword_end_loc, replacement)
+          corrector.remove(not_loc, not_loc) if not_loc
           corrector.remove(end_loc, end_end_loc)
         end
       else
         issue_for(keyword_loc, keyword_end_loc, MSG % example)
+      end
+    end
+
+    private def correctable?(source, node, not_loc)
+      return false unless node.else.is_a?(Crystal::Nop)
+      return true unless not_loc
+
+      # Postfix negation (`foo.!`) starts with its receiver
+      source.code[source.pos(not_loc)]? == '!'
+    end
+
+    private def resolve_condition(cond, conditional_keyword)
+      return {cond, conditional_keyword, nil} unless conditional_keyword == "unless"
+
+      case cond
+      when Crystal::Not
+        return unless not_loc = cond.location
+
+        {cond.exp, "if", not_loc}
+      else
+        {cond, conditional_keyword, nil} unless negated_condition?(cond)
       end
     end
 
@@ -148,7 +184,9 @@ module Ameba::Rule::Style
       return true unless (then_loc = node.then.location).nil? || cond_loc < then_loc
 
       if ending
-        !node.else.is_a?(Crystal::Nop) || !node.else_location.nil?
+        !node.else.is_a?(Crystal::Nop) ||
+          !node.else_location.nil? ||
+          flow_command?(node.then, in_loop: false)
       else
         return true if node.else.is_a?(Crystal::Nop)
         return true unless code = node_source(node, source.lines)
