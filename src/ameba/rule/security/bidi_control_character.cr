@@ -29,6 +29,8 @@ module Ameba::Rule::Security
   # Security/BidiControlCharacter:
   #   Enabled: true
   # ```
+  #
+  # Reference: [CWE-94](https://cwe.mitre.org/data/definitions/94.html)
   class BidiControlCharacter < Rule::Base
     properties do
       since_version "1.8.0"

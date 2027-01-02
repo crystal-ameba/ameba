@@ -43,6 +43,8 @@ module Ameba::Rule::Security
   #   MinConfidence: high
   #   OptInNamePattern: insecure|unsafe|unverified|(no|skip)_?verif
   # ```
+  #
+  # Reference: [CWE-295](https://cwe.mitre.org/data/definitions/295.html)
   class TlsVerificationDisabled < Base
     properties do
       since_version "1.8.0"
