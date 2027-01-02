@@ -97,13 +97,6 @@ module Ameba::AST
           scope.find_variable("a").should_not be_nil
         end
       end
-
-      it "yields the def within the outer scope" do
-        ScopedNodeVisitor.new(as_node("def foo\nend")) do |node, scope|
-          node.should be_a(Crystal::Def)
-          scope.top_level?.should be_true
-        end
-      end
     end
 
     describe "variables" do

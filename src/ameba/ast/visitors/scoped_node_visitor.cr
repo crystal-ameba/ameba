@@ -23,16 +23,7 @@ module Ameba::AST
 
     # List of nodes to be yielded.
     NODES = {
-      And,
-      Assign,
       Call,
-      Case,
-      Def,
-      If,
-      OpAssign,
-      Or,
-      StringInterpolation,
-      Unless,
     }
 
     # The nodes being visited, the outermost first
