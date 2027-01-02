@@ -13,25 +13,34 @@ module Ameba::AST
     setter visibility : Crystal::Visibility?
 
     # Link to local variables
-    getter variables = [] of Variable
+    getter variables : Array(Variable) { [] of Variable }
 
     # Link to all variable references in current scope
-    getter references = [] of Reference
+    getter references : Array(Reference) { [] of Reference }
 
     # Link to the arguments in current scope
-    getter arguments = [] of Argument
+    #
+    # NOTE: Built on the first read, pairing each argument with its variable
+    # by position: the constructor registers those first in `variables`.
+    getter arguments : Array(Argument) do
+      arguments = [] of Argument
+      each_argument_node(node) do |arg|
+        arguments << Argument.new(arg, variables[arguments.size])
+      end
+      arguments
+    end
 
     # Link to the instance variables used in current scope
-    getter ivariables = [] of InstanceVariable
+    getter ivariables : Array(InstanceVariable) { [] of InstanceVariable }
 
     # Link to the type declaration variables used in current scope
-    getter type_dec_variables = [] of TypeDecVariable
+    getter type_dec_variables : Array(TypeDecVariable) { [] of TypeDecVariable }
 
     # Link to the outer scope
     getter outer_scope : Scope?
 
     # List of inner scopes
-    getter inner_scopes = [] of Scope
+    getter inner_scopes : Array(Scope) { [] of Scope }
 
     # The actual AST node that represents a current scope.
     getter node : Crystal::ASTNode
@@ -52,28 +61,30 @@ module Ameba::AST
       # Some arguments (i.e. unpacked block arguments, or macro's double splat
       # and block arguments) are visited after the body, so they need to be
       # registered before they're referenced
-      add_arguments(node)
+      each_argument_node(node) { |arg| add_variable(argument_var(arg)) }
     end
 
-    private def add_arguments(node : Crystal::Def | Crystal::Macro)
-      node.args.each { |arg| add_argument(arg) }
-      node.double_splat.try { |arg| add_argument(arg) }
-      node.block_arg.try { |arg| add_argument(arg) }
+    private def each_argument_node(node : Crystal::Def | Crystal::Macro, &)
+      node.args.each { |arg| yield arg }
+      node.double_splat.try { |arg| yield arg }
+      node.block_arg.try { |arg| yield arg }
     end
 
-    private def add_arguments(node : Crystal::FunDef)
-      node.args.each { |arg| add_argument(arg) }
+    private def each_argument_node(node : Crystal::FunDef, &)
+      node.args.each { |arg| yield arg }
     end
 
-    private def add_arguments(node : Crystal::ProcLiteral)
-      add_arguments(node.def)
+    private def each_argument_node(node : Crystal::ProcLiteral, &)
+      each_argument_node(node.def) { |arg| yield arg }
     end
 
-    private def add_arguments(node : Crystal::Block)
-      all_block_args(node).each { |arg| add_argument(arg) }
+    private def each_argument_node(node : Crystal::Block, &)
+      return if node.args.empty?
+
+      all_block_args(node).each { |arg| yield arg }
     end
 
-    private def add_arguments(node : Crystal::ASTNode)
+    private def each_argument_node(node : Crystal::ASTNode, &)
     end
 
     # Creates a new variable in the current scope.
@@ -123,6 +134,19 @@ module Ameba::AST
       variable.tap(&.assign(node, self))
     end
 
+    private def argument_var(node) : Crystal::Var
+      case node
+      when Crystal::Var
+        node
+      when Crystal::Arg
+        var = Crystal::Var.new(node.name).at(node)
+        var.location = node.name_location if node.name_location
+        var
+      else
+        raise ArgumentError.new("Invalid node")
+      end
+    end
+
     # Creates a new argument in the current scope.
     #
     # ```
@@ -130,10 +154,7 @@ module Ameba::AST
     # scope.add_argument(arg_node)
     # ```
     def add_argument(node) : Argument
-      var = add_variable(Crystal::Var.new(node.name).at(node))
-      var.node.location = node.name_location if node.name_location
-
-      Argument.new(node, var).tap do |arg|
+      Argument.new(node, add_variable(argument_var(node))).tap do |arg|
         arguments << arg
       end
     end
@@ -169,7 +190,7 @@ module Ameba::AST
     # scope.find_variable("foo")
     # ```
     def find_variable(name : String)
-      variables.find(&.name.==(name)) ||
+      @variables.try(&.find(&.name.==(name))) ||
         (outer_scope.try(&.find_variable(name)) if inherited?)
     end
 
