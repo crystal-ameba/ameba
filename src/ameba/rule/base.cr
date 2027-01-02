@@ -96,13 +96,30 @@ module Ameba::Rule
     # ```
     # my_rule.excluded?(source) # => true or false
     # ```
+    #
+    # NOTE: The runner doesn't call this method, it takes `#excluded_paths`
+    #       of each rule once instead, which is the one to override.
     def excluded?(source, root = Dir.current)
-      !!excluded.try &.any? do |path|
+      excluded_paths(root).includes?(source.fullpath)
+    end
+
+    # Returns the paths excluded from this rule, which is the `excluded`
+    # ones expanded, along with the files matching them as wildcards.
+    #
+    # ```
+    # my_rule.excluded = Set{"spec/*_spec.cr"}
+    # my_rule.excluded_paths # => Set{Path["/project/spec/foo_spec.cr"], ...}
+    # ```
+    def excluded_paths(root = Dir.current) : Set(Path)
+      paths = Set(Path).new
+
+      excluded.try &.each do |path|
         path = Path.posix(path).to_native.expand(root)
 
-        source.fullpath == path ||
-          Dir[path.to_posix].includes?(source.fullpath.to_s)
+        paths << path
+        Dir.glob(path.to_posix) { |file| paths << Path[file] }
       end
+      paths
     end
 
     # Returns `true` if this rule is special and behaves differently than

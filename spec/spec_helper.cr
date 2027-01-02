@@ -117,6 +117,22 @@ module Ameba
     end
   end
 
+  # A rule excluded from `source.cr` by overriding `#excluded_paths`.
+  class ExcludedPathsRule < Rule::Base
+    properties do
+      description "Always adds an error, unless excluded"
+      enabled false
+    end
+
+    def excluded_paths(root = Dir.current) : Set(Path)
+      Set{Path["source.cr"].expand}
+    end
+
+    def test(source)
+      issue_for({1, 1}, "error")
+    end
+  end
+
   class ScopeRule < Rule::Base
     @[YAML::Field(ignore: true)]
     getter scopes = [] of AST::Scope

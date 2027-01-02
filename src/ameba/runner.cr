@@ -120,6 +120,9 @@ module Ameba
     # A list of rules to do inspection based on.
     @rules : Array(Rule::Base)
 
+    # Paths excluded from the rules, expanded only once.
+    @excluded_paths : Hash(Rule::Base, Set(Path))
+
     # Project root path.
     getter root : Path
 
@@ -172,6 +175,21 @@ module Ameba
       @unneeded_disable_directive_rule =
         rules.find(&.class.==(Rule::Lint::UnneededDisableDirective))
           .as?(Rule::Lint::UnneededDisableDirective)
+      @excluded_paths =
+        excluded_paths([*@rules, @unneeded_disable_directive_rule].compact)
+    end
+
+    private def excluded_paths(rules)
+      paths = ({} of Rule::Base => Set(Path)).compare_by_identity
+
+      rules.each do |rule|
+        paths[rule] = rule.excluded_paths(root)
+      end
+      paths
+    end
+
+    private def excluded?(rule, source) : Bool
+      !!@excluded_paths[rule]?.try(&.includes?(source.fullpath))
     end
 
     protected def rule_runnable?(rule)
@@ -366,7 +384,7 @@ module Ameba
       excluded_rules = Set(String).new
 
       @rules.each do |rule|
-        if rule.excluded?(source, root)
+        if excluded?(rule, source)
           excluded_rules << rule.name
           next
         end
@@ -407,7 +425,7 @@ module Ameba
     private def check_unneeded_directives(source, excluded_rules, crashes)
       return unless rule = @unneeded_disable_directive_rule
       return unless rule.enabled?
-      return if rule.excluded?(source, root)
+      return if excluded?(rule, source)
 
       report_exception(crashes, rule) { rule.test(source, excluded_rules) }
     end
