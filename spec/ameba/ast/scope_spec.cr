@@ -232,7 +232,7 @@ module Ameba::AST
 
       scope.arguments.map(&.name).should eq %w[a b]
       scope.arguments.map(&.variable).should eq scope.variables
-      argument.variable.argument?.should be_true
+      argument.variable.should be scope.variables.last
     end
   end
 

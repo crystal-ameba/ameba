@@ -19,6 +19,9 @@ module Ameba::AST
     getter references : Array(Reference) { [] of Reference }
 
     # Link to the arguments in current scope
+    #
+    # NOTE: Built on the first read, pairing each argument with its variable
+    # by position: the constructor registers those first in `variables`.
     getter arguments : Array(Argument) do
       arguments = [] of Argument
       each_argument_node(node) do |arg|
@@ -58,7 +61,7 @@ module Ameba::AST
       # Some arguments (i.e. unpacked block arguments, or macro's double splat
       # and block arguments) are visited after the body, so they need to be
       # registered before they're referenced
-      each_argument_node(node) { |arg| add_argument_variable(arg) }
+      each_argument_node(node) { |arg| add_variable(argument_var(arg)) }
     end
 
     private def each_argument_node(node : Crystal::Def | Crystal::Macro, &)
@@ -131,12 +134,6 @@ module Ameba::AST
       variable.tap(&.assign(node, self))
     end
 
-    private def add_argument_variable(node) : Variable
-      Variable.new(argument_var(node), self, argument: true).tap do |var|
-        variables << var
-      end
-    end
-
     private def argument_var(node) : Crystal::Var
       case node
       when Crystal::Var
@@ -157,7 +154,7 @@ module Ameba::AST
     # scope.add_argument(arg_node)
     # ```
     def add_argument(node) : Argument
-      Argument.new(node, add_argument_variable(node)).tap do |arg|
+      Argument.new(node, add_variable(argument_var(node))).tap do |arg|
         arguments << arg
       end
     end
