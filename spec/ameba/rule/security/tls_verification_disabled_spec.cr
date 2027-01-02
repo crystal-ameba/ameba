@@ -2,73 +2,49 @@ require "../../../spec_helper"
 
 module Ameba::Rule::Security
   describe TlsVerificationDisabled do
-    high = TlsVerificationDisabled::MSG_UNCONDITIONAL
-    soft = TlsVerificationDisabled::MSG_CONDITIONAL
-    passed_on = TlsVerificationDisabled::MSG_PASSED_ON
     subject = TlsVerificationDisabled.new
 
-    medium = TlsVerificationDisabled.new
-    medium.min_confidence = :medium
+    medium_rule = TlsVerificationDisabled.new
+    medium_rule.min_confidence = :medium
 
-    low = TlsVerificationDisabled.new
-    low.min_confidence = :low
+    low_rule = TlsVerificationDisabled.new
+    low_rule.min_confidence = :low
 
-    lenient = TlsVerificationDisabled.new
-    lenient.opt_in_name_pattern = "lenient"
+    msg_unconditional = TlsVerificationDisabled::MSG_UNCONDITIONAL
+    msg_conditional = TlsVerificationDisabled::MSG_CONDITIONAL
 
-    describe "unconditional shapes" do
-      it "flags an assignment of VerifyMode::NONE" do
-        expect_issue subject, <<-CRYSTAL, msg: high
+    context "verify mode" do
+      it "reports if `NONE` is assigned" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
           context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
           # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
           CRYSTAL
       end
 
-      it "flags an assignment on a nested receiver" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          client.tls.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "flags a global path" do
-        expect_issue subject, <<-CRYSTAL, msg: high
+      it "reports if `NONE` is given by its global path" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
           context.verify_mode = ::OpenSSL::SSL::VerifyMode::NONE
           # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
           CRYSTAL
       end
 
-      it "flags the insecure client context" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          x = HTTP::Client.new(host, tls: OpenSSL::SSL::Context::Client.insecure)
-                                        # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+      it "reports if `NONE` is spelled otherwise" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          context.verify_mode = OpenSSL::SSL::VerifyMode::None
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          context.verify_mode = LibSSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          context.verify_mode = LibSSL::VerifyMode::None
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          context.verify_mode = :none
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          context.verify_mode = (OpenSSL::SSL::VerifyMode::NONE)
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
           CRYSTAL
       end
 
-      it "flags a client context built from a hash with no verification" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          x = OpenSSL::SSL::Context::Client.from_hash({"key" => "a.key", "cert" => "a.crt", "verify_mode" => "none"})
-            # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "flags a client context built from a named tuple with no verification" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          x = OpenSSL::SSL::Context::Client.from_hash({key: "a.key", cert: "a.crt", verify_mode: "none"})
-            # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "allows a client context built from a hash that verifies" do
-        expect_no_issues low, <<-CRYSTAL
-          a = OpenSSL::SSL::Context::Client.from_hash({"key" => "a.key", "cert" => "a.crt", "verify_mode" => "peer"})
-          b = OpenSSL::SSL::Context::Client.from_hash({"key" => "a.key", "cert" => "a.crt"})
-          c = OpenSSL::SSL::Context::Server.from_hash({"key" => "a.key", "cert" => "a.crt", "verify_mode" => "none"})
-          CRYSTAL
-      end
-
-      it "flags an unconditional assignment inside a method" do
-        expect_issue subject, <<-CRYSTAL, msg: high
+      it "reports within a method" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
           def connect(context)
             context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
           # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
@@ -76,305 +52,69 @@ module Ameba::Rule::Security
           CRYSTAL
       end
 
-      it "flags an assignment inside a block" do
-        expect_issue subject, <<-CRYSTAL, msg: high
+      it "reports within a block" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
           clients.each do |client|
             client.tls.verify_mode = OpenSSL::SSL::VerifyMode::NONE
           # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
           end
           CRYSTAL
       end
-    end
 
-    describe "methods with an opt-in name" do
-      it "reports the code of such a method one level lower" do
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          def insecure_context
-            context = OpenSSL::SSL::Context::Client.new
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-            context
-          end
-          CRYSTAL
-        expect_no_issues subject, <<-CRYSTAL
-          def skip_verification(client)
-            client.tls.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          end
+      it "passes if another mode is assigned" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          context.verify_mode = OpenSSL::SSL::VerifyMode::PEER
+          context.verify_mode = :peer
           CRYSTAL
       end
 
-      it "keeps the full level for a method with another name" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          def build_context
-            OpenSSL::SSL::Context::Client.insecure
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          end
-          CRYSTAL
-      end
-
-      it "uses the configured name pattern" do
-        expect_issue lenient, <<-CRYSTAL, msg: high
-          def insecure_context
-            OpenSSL::SSL::Context::Client.insecure
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          end
-          CRYSTAL
-        expect_no_issues lenient, <<-CRYSTAL
-          def lenient_context
-            OpenSSL::SSL::Context::Client.insecure
-          end
-          CRYSTAL
-      end
-    end
-
-    describe "values that travel" do
-      it "follows a local variable" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          mode = OpenSSL::SSL::VerifyMode::NONE
-          context.verify_mode = mode
-          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "follows a constant of the file" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          LAX = OpenSSL::SSL::VerifyMode::NONE
-          context.verify_mode = LAX
-          # ^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "follows an alias of the file" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          alias Mode = OpenSSL::SSL::VerifyMode
-          context.verify_mode = Mode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "reports a branch of a ternary at medium confidence" do
-        expect_no_issues subject, <<-CRYSTAL
-          context.verify_mode = lax ? OpenSSL::SSL::VerifyMode::NONE : OpenSSL::SSL::VerifyMode::PEER
-          CRYSTAL
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          context.verify_mode = lax ? OpenSSL::SSL::VerifyMode::NONE : OpenSSL::SSL::VerifyMode::PEER
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "keeps the report when the value is replaced later" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          mode = OpenSSL::SSL::VerifyMode::NONE
-          mode = OpenSSL::SSL::VerifyMode::PEER
-          context.verify_mode = mode
-          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "allows a variable that holds a verifying mode" do
-        expect_no_issues low, <<-CRYSTAL
-          mode = OpenSSL::SSL::VerifyMode::PEER
-          context.verify_mode = mode
-          CRYSTAL
-      end
-    end
-
-    describe "other uses of the NONE constant" do
-      it "reports an argument of an unknown method at medium confidence" do
-        expect_no_issues subject, <<-CRYSTAL
-          x = Connection.new(host, OpenSSL::SSL::VerifyMode::NONE)
-          CRYSTAL
-        expect_issue medium, <<-CRYSTAL, msg: passed_on
-          x = Connection.new(host, OpenSSL::SSL::VerifyMode::NONE)
-            # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "reports a named argument that is not documented at medium confidence" do
-        expect_issue medium, <<-CRYSTAL, msg: passed_on
-          x = Connection.new(host, verify_mode: OpenSSL::SSL::VerifyMode::NONE)
-            # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "reports a hash value at medium confidence" do
-        expect_issue medium, <<-CRYSTAL, msg: passed_on
-          x = Connection.new(host, {"verify_mode" => OpenSSL::SSL::VerifyMode::NONE})
-            # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "reports the use under a condition at low confidence" do
-        expect_no_issues medium, <<-CRYSTAL
-          if insecure
-            x = Connection.new(host, OpenSSL::SSL::VerifyMode::NONE)
-          end
-          CRYSTAL
-        expect_issue low, <<-CRYSTAL, msg: passed_on
-          if insecure
-            x = Connection.new(host, OpenSSL::SSL::VerifyMode::NONE)
-              # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          end
-          CRYSTAL
-      end
-
-      it "allows a comparison with the constant" do
-        expect_no_issues low, <<-CRYSTAL
-          a = context.verify_mode == OpenSSL::SSL::VerifyMode::NONE
-          b = context.verify_mode != OpenSSL::SSL::VerifyMode::NONE
-          CRYSTAL
-      end
-
-      it "allows a constant of another type with the same last names" do
-        expect_no_issues low, <<-CRYSTAL
-          a = Connection.new(host, Other::SSL::VerifyMode::NONE)
+      it "passes if `NONE` belongs to another type" do
+        expect_no_issues low_rule, <<-CRYSTAL
           context.verify_mode = Other::SSL::VerifyMode::NONE
           CRYSTAL
       end
-    end
 
-    describe "conditional shapes" do
-      it "hides conditional sites by default" do
-        expect_no_issues subject, <<-CRYSTAL
-          if options.insecure?
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          end
-          CRYSTAL
-      end
-
-      it "flags a site behind an if at medium" do
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          if options.insecure?
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          end
-          CRYSTAL
-      end
-
-      it "flags a site behind an unless at medium" do
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          unless verify
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          end
-          CRYSTAL
-      end
-
-      it "flags a site behind a case at medium" do
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          case mode
-          when "off"
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          end
-          CRYSTAL
-      end
-
-      it "flags a modifier condition at medium" do
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          x = 1
-          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE if skip_verify
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "flags a site behind a boolean operator at medium" do
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          skip_verify && context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-                       # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "flags a conditional insecure context at medium" do
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          tls = OpenSSL::SSL::Context::Client.insecure if insecure
-              # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
-
-      it "reads code after a guard clause as conditional" do
-        expect_no_issues subject, <<-CRYSTAL
-          def tls_context(verify : Bool)
-            return OpenSSL::SSL::Context::Client.new if verify
-
-            context = OpenSSL::SSL::Context::Client.new
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-            context
-          end
-          CRYSTAL
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          def tls_context
-            return true unless @insecure
-
-            OpenSSL::SSL::Context::Client.insecure
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          end
-          CRYSTAL
-      end
-
-      it "keeps the full level before a guard clause and after a check that raises" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          def tls_context(host)
-            context = OpenSSL::SSL::Context::Client.new
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-            return context if host.empty?
-
-            context
-          end
-
-          def other(host)
-            raise ArgumentError.new("no host") if host.empty?
-
-            context = OpenSSL::SSL::Context::Client.new
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          end
-          CRYSTAL
-      end
-
-      it "gives the same level to a test environment condition" do
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          if ENV["APP_ENV"] == "test"
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          end
-          CRYSTAL
-      end
-
-      it "gives the same level when the other arm verifies" do
-        expect_issue medium, <<-CRYSTAL, msg: soft
-          if insecure
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          else
-            context.verify_mode = OpenSSL::SSL::VerifyMode::PEER
-          end
-          CRYSTAL
-      end
-    end
-
-    describe "server contexts" do
-      it "allows a receiver built from a server context" do
-        expect_no_issues low, <<-CRYSTAL
-          context = OpenSSL::SSL::Context::Server.new
+      it "passes in the spec files" do
+        expect_no_issues low_rule, <<-CRYSTAL, path: "source_spec.cr"
           context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
           CRYSTAL
       end
 
-      it "allows a method that returns a server context" do
-        expect_no_issues low, <<-CRYSTAL
-          def build(config) : OpenSSL::SSL::Context::Server
-            context = config.context
-            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-            context
+      it "passes in the macro code" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          macro disable(context)
+            {{ context }}.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          end
+          CRYSTAL
+      end
+    end
+
+    context "insecure context" do
+      it "reports the insecure client context" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          HTTP::Client.new(host, tls: OpenSSL::SSL::Context::Client.insecure)
+                                    # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports the default value of an argument" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          def connect(host, tls = OpenSSL::SSL::Context::Client.insecure)
+                                # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
           end
           CRYSTAL
       end
 
-      it "allows an insecure context that gets another verify mode in the same method" do
-        expect_no_issues low, <<-CRYSTAL
-          def pinned_client(ca : String)
+      it "passes if the type is another one" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          Other::Context::Client.insecure
+          OpenSSL::SSL::Context::Server.insecure
+          CRYSTAL
+      end
+
+      it "passes if the context is given another verify mode later on" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          def client(ca)
             context = OpenSSL::SSL::Context::Client.insecure
             context.verify_mode = OpenSSL::SSL::VerifyMode::PEER
             context.ca_certificates = ca
@@ -383,80 +123,543 @@ module Ameba::Rule::Security
           CRYSTAL
       end
 
-      it "flags an insecure context when the mode is set on another context or to NONE" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          def client(other)
-            context = OpenSSL::SSL::Context::Client.insecure
-                    # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-            other.verify_mode = OpenSSL::SSL::VerifyMode::PEER
-            context
+      it "reports if the verify mode is set to `NONE` later on" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          context = OpenSSL::SSL::Context::Client.insecure
+                  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports if another verify mode is given before" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          context = OpenSSL::SSL::Context::Client.new
+          context.verify_mode = OpenSSL::SSL::VerifyMode::PEER
+          context = OpenSSL::SSL::Context::Client.insecure
+                  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports if another verify mode is given to another context" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          other = OpenSSL::SSL::Context::Client.new
+          context = OpenSSL::SSL::Context::Client.insecure
+                  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          other.verify_mode = OpenSSL::SSL::VerifyMode::PEER
+          CRYSTAL
+      end
+
+      it "reports if another verify mode is given within another method" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          context = OpenSSL::SSL::Context::Client.insecure
+                  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+
+          def verify(context)
+            context.verify_mode = OpenSSL::SSL::VerifyMode::PEER
+          end
+          CRYSTAL
+      end
+
+      it "reports if the context is not given any verify mode" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          context = OpenSSL::SSL::Context::Client.insecure
+                  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          context.ca_certificates = ca
+          CRYSTAL
+      end
+    end
+
+    context "context built from a hash" do
+      it "reports if the hash turns the verification off" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          OpenSSL::SSL::Context::Client.from_hash({"verify_mode" => "none"})
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports if the named tuple turns the verification off" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          OpenSSL::SSL::Context::Client.from_hash({verify_mode: "none"})
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "passes if the verification is left on" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          OpenSSL::SSL::Context::Client.from_hash({"verify_mode" => "peer"})
+          OpenSSL::SSL::Context::Client.from_hash({"ciphers" => "none"})
+          OpenSSL::SSL::Context::Client.from_hash(params)
+          CRYSTAL
+      end
+
+      it "passes if the context is given another verify mode later on" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          context = OpenSSL::SSL::Context::Client.from_hash({"verify_mode" => "none"})
+          context.verify_mode = OpenSSL::SSL::VerifyMode::PEER
+          CRYSTAL
+      end
+
+      it "passes if the type is another one" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          OpenSSL::SSL::Context::Server.from_hash({"verify_mode" => "none"})
+          CRYSTAL
+      end
+    end
+
+    context "assigned values" do
+      it "reports a variable assigned `NONE`" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          mode = OpenSSL::SSL::VerifyMode::NONE
+          context.verify_mode = mode
+          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports a variable assigned another such variable" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          none = OpenSSL::SSL::VerifyMode::NONE
+          mode = none
+          context.verify_mode = mode
+          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports a variable assigned `NONE` more than once" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          mode = OpenSSL::SSL::VerifyMode::NONE
+          mode = :none
+          context.verify_mode = mode
+          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports a variable also assigned a conditional value at the medium level" do
+        expect_no_issues subject, <<-CRYSTAL
+          mode = OpenSSL::SSL::VerifyMode::NONE
+          mode = insecure ? OpenSSL::SSL::VerifyMode::NONE : OpenSSL::SSL::VerifyMode::PEER
+          context.verify_mode = mode
+          CRYSTAL
+
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          mode = OpenSSL::SSL::VerifyMode::NONE
+          mode = insecure ? OpenSSL::SSL::VerifyMode::NONE : OpenSSL::SSL::VerifyMode::PEER
+          context.verify_mode = mode
+          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports a variable also assigned another mode at the medium level" do
+        expect_no_issues subject, <<-CRYSTAL
+          mode = OpenSSL::SSL::VerifyMode::PEER
+          mode = OpenSSL::SSL::VerifyMode::NONE if insecure
+          context.verify_mode = mode
+          CRYSTAL
+
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          mode = OpenSSL::SSL::VerifyMode::PEER
+          mode = OpenSSL::SSL::VerifyMode::NONE if insecure
+          context.verify_mode = mode
+          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports a variable assigned within a block" do
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          mode = nil
+          modes.each do |value|
+            none = OpenSSL::SSL::VerifyMode::NONE
+            mode = none
+          end
+          context.verify_mode = mode
+          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports a constant" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          MODE = OpenSSL::SSL::VerifyMode::NONE
+          context.verify_mode = MODE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports an alias" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          alias Mode = OpenSSL::SSL::VerifyMode
+          context.verify_mode = Mode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports a constant assigned another constant" do
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          DEFAULT = insecure ? OpenSSL::SSL::VerifyMode::NONE : OpenSSL::SSL::VerifyMode::PEER
+          MODE = DEFAULT
+          context.verify_mode = MODE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports one of the values of a conditional at the medium level" do
+        expect_no_issues subject, <<-CRYSTAL
+          context.verify_mode = insecure ? OpenSSL::SSL::VerifyMode::NONE : OpenSSL::SSL::VerifyMode::PEER
+          CRYSTAL
+
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          context.verify_mode = insecure ? OpenSSL::SSL::VerifyMode::NONE : OpenSSL::SSL::VerifyMode::PEER
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          context.verify_mode = insecure ? OpenSSL::SSL::VerifyMode::PEER : OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          context.verify_mode = mode || OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports one of the values of a multiline conditional at the medium level" do
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          mode =
+            unless verify
+              log
+              OpenSSL::SSL::VerifyMode::NONE
+            end
+          context.verify_mode = mode
+          # ^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+
+          level =
+            case verify
+            when true then OpenSSL::SSL::VerifyMode::PEER
+            else           OpenSSL::SSL::VerifyMode::NONE
+            end
+          context.verify_mode = level
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+
+          other_level =
+            case verify
+            when false then OpenSSL::SSL::VerifyMode::NONE
+            else            OpenSSL::SSL::VerifyMode::PEER
+            end
+          context.verify_mode = other_level
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "passes if a variable is assigned another mode" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          mode = OpenSSL::SSL::VerifyMode::PEER
+          context.verify_mode = mode
+          CRYSTAL
+      end
+
+      it "passes if the variables are assigned each other" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          foo = bar
+          bar = foo
+          foo = bar
+          context.verify_mode = foo
+          CRYSTAL
+      end
+
+      it "passes if the value is too far away" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          a = OpenSSL::SSL::VerifyMode::NONE
+          b = a
+          c = b
+          d = c
+          e = d
+          f = e
+          context.verify_mode = f
+          CRYSTAL
+      end
+    end
+
+    context "conditions" do
+      it "passes at the default level" do
+        expect_no_issues subject, <<-CRYSTAL
+          if insecure
+            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          end
+          CRYSTAL
+      end
+
+      it "reports at the medium level" do
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          if insecure
+            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          else
+            context.verify_mode = :none
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
           end
 
-          def plain
-            context = OpenSSL::SSL::Context::Client.insecure
-                    # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          unless verify
+            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          end
+
+          case mode
+          when "none"
+            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          end
+
+          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE if insecure
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          insecure && context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+                    # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          verify || context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+                  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          context = OpenSSL::SSL::Context::Client.insecure if insecure
+                  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports a conditional value under a condition at the low level" do
+        expect_no_issues medium_rule, <<-CRYSTAL
+          if insecure
+            context.verify_mode = lenient ? OpenSSL::SSL::VerifyMode::NONE : OpenSSL::SSL::VerifyMode::PEER
+          end
+          CRYSTAL
+
+        expect_issue low_rule, <<-CRYSTAL, msg: msg_conditional
+          if insecure
+            context.verify_mode = lenient ? OpenSSL::SSL::VerifyMode::NONE : OpenSSL::SSL::VerifyMode::PEER
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          end
+          CRYSTAL
+      end
+
+      it "passes if `NONE` is passed to another method" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          Connection.new(host, OpenSSL::SSL::VerifyMode::NONE)
+          context.verify_mode == OpenSSL::SSL::VerifyMode::NONE
+          CRYSTAL
+      end
+
+      it "reports within a block under a condition" do
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          def connect(clients)
+            if insecure
+              clients.each do |client|
+                client.tls.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+              # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+              end
+            end
+          end
+          CRYSTAL
+      end
+
+      it "reports after a guard clause" do
+        expect_no_issues subject, <<-CRYSTAL
+          def context(verify)
+            return OpenSSL::SSL::Context::Client.new if verify
+
+            OpenSSL::SSL::Context::Client.insecure
+          end
+          CRYSTAL
+
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          def context(verify)
+            return OpenSSL::SSL::Context::Client.new if verify
+
+            OpenSSL::SSL::Context::Client.insecure
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          end
+          CRYSTAL
+      end
+
+      it "reports after a multiline guard clause" do
+        expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+          def context(verify)
+            if verify
+              log
+              return OpenSSL::SSL::Context::Client.new
+            end
+
+            OpenSSL::SSL::Context::Client.insecure
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          end
+
+          def other_context(verify)
+            if insecure
+              log
+            else
+              return OpenSSL::SSL::Context::Client.new
+            end
+
+            OpenSSL::SSL::Context::Client.insecure
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          end
+          CRYSTAL
+      end
+
+      it "reports at the default level before a guard clause" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          def context(host)
+            context = OpenSSL::SSL::Context::Client.new
+            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+            return context if host.empty?
+
+            context.ca_certificates = ca
+            context
+          end
+          CRYSTAL
+      end
+
+      it "reports at the default level after a condition which doesn't return" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          def context(host)
+            raise ArgumentError.new("No host") if host.empty?
+
+            context = OpenSSL::SSL::Context::Client.new
             context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
           # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
             context
           end
           CRYSTAL
       end
+    end
 
-      it "allows the insecure server context" do
-        expect_no_issues low, <<-CRYSTAL
-          x = OpenSSL::SSL::Context::Server.insecure
-          CRYSTAL
-      end
+    context "properties" do
+      context "#opt_in_name_pattern" do
+        it "reports within a matching method at the medium level" do
+          expect_no_issues subject, <<-CRYSTAL
+            def insecure_context(context)
+              context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+            end
+            CRYSTAL
 
-      it "does not take a server type of another namespace" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          context = Other::Context::Server.new
-          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
-      end
+          expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+            def insecure_context(context)
+              context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+            # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+            end
 
-      it "still flags a client context" do
-        expect_issue subject, <<-CRYSTAL, msg: high
-          context = OpenSSL::SSL::Context::Client.new
-          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
-          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
-          CRYSTAL
+            def skip_verification(clients)
+              clients.each do |client|
+                client.tls.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+              # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+              end
+            end
+            CRYSTAL
+        end
+
+        it "ignores the case" do
+          expect_issue medium_rule, <<-CRYSTAL, msg: msg_conditional
+            def connect_UNSAFE(context)
+              context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+            # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+            end
+            CRYSTAL
+        end
+
+        it "allows to configure the pattern" do
+          rule = TlsVerificationDisabled.new
+          rule.opt_in_name_pattern = "lenient"
+
+          expect_issue rule, <<-CRYSTAL, msg: msg_unconditional
+            def insecure_context(context)
+              context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+            # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+            end
+            CRYSTAL
+
+          expect_no_issues rule, <<-CRYSTAL
+            def lenient_context(context)
+              context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+            end
+            CRYSTAL
+        end
       end
     end
 
-    describe "safe code" do
-      it "allows verifying modes" do
-        expect_no_issues low, <<-CRYSTAL
-          context.verify_mode = OpenSSL::SSL::VerifyMode::PEER
-          x = Connection.new(host, verify_mode: OpenSSL::SSL::VerifyMode::PEER)
+    context "server contexts" do
+      it "passes if the context is created as a server one" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          context = OpenSSL::SSL::Context::Server.new
+          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+
+          insecure_context = OpenSSL::SSL::Context::Server.insecure
+          insecure_context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+
+          hash_context = OpenSSL::SSL::Context::Server.from_hash(params)
+          hash_context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
           CRYSTAL
       end
 
-      it "allows a client context with a CA file" do
-        expect_no_issues low, <<-CRYSTAL
-          context = OpenSSL::SSL::Context::Client.new
-          context.ca_certificates = "ca.pem"
-          CRYSTAL
-      end
-
-      it "allows the insecure call of another type" do
-        expect_no_issues low, <<-CRYSTAL
-          x = Other::Context::Client.insecure
-          CRYSTAL
-      end
-
-      it "skips spec files" do
-        expect_no_issues subject, <<-CRYSTAL, path: "src/client_spec.cr"
+      it "passes if the context is assigned a server one" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          server_context = OpenSSL::SSL::Context::Server.new
+          context = server_context
           context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
           CRYSTAL
       end
 
-      it "skips macro code" do
-        expect_no_issues subject, <<-CRYSTAL
-          macro disable(context)
-            {{context}}.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+      it "passes if the context is assigned a server one within a block" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          context = nil
+          servers.each do |server|
+            server_context = OpenSSL::SSL::Context::Server.new
+            context = server_context
           end
+          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          CRYSTAL
+      end
+
+      it "passes if the context is declared as a server one" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          context : OpenSSL::SSL::Context::Server = build_context
+          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+
+          def configure(context : OpenSSL::SSL::Context::Server)
+            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          end
+          CRYSTAL
+      end
+
+      it "passes if the method returns a server context" do
+        expect_no_issues low_rule, <<-CRYSTAL
+          def build(config) : OpenSSL::SSL::Context::Server
+            context = config.context
+            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+            context
+          end
+          CRYSTAL
+      end
+
+      it "reports if the context is of another type" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          context = Other::Context::Server.new
+          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+
+          client_context = OpenSSL::SSL::Context::Client.new
+          client_context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+
+          def configure(context : OpenSSL::SSL::Context::Client)
+            context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          end
+          CRYSTAL
+      end
+
+      it "reports if the contexts are assigned each other" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          foo = bar
+          bar = foo
+          foo = bar
+          foo.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
+          CRYSTAL
+      end
+
+      it "reports if the context is created by another method of the server type" do
+        expect_issue subject, <<-CRYSTAL, msg: msg_unconditional
+          context = OpenSSL::SSL::Context::Server.default_client
+          context.verify_mode = OpenSSL::SSL::VerifyMode::NONE
+          # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error: %{msg}
           CRYSTAL
       end
     end

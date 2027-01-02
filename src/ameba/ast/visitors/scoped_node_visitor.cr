@@ -1,88 +1,84 @@
 require "./scope_building"
 
 module Ameba::AST
-  # AST Visitor that traverses the source and yields the nodes together
-  # with the scope they belong to, as constructed up to that node: it holds
-  # the variables declared and the assignments made so far, along with
-  # the nodes around the yielded one (see `Scope#enclosing_nodes`).
+  # AST Visitor that traverses the source and yields the calls together
+  # with the scope they belong to, as constructed up to that call: it holds
+  # only the variables declared and the assignments made before it.
   #
   # ```
-  # AST::ScopedNodeVisitor.new(source.ast) do |node, scope|
+  # AST::ScopedNodeVisitor.new(source.ast) do |call, scope|
   #   # ...
   # end
   # ```
   #
-  # Unlike the `ScopeVisitor`:
-  #
-  # - only the methods, blocks and procs introduce a scope
-  # - only the assignments with a value are recorded (see `Assignment#value`)
-  # - the variable references are not recorded
-  # - the macro code is not visited
+  # Unlike the `ScopeVisitor`, it doesn't record the variable references,
+  # and doesn't visit the macro code.
   class ScopedNodeVisitor < Crystal::Visitor
     include ScopeBuilding
 
-    # List of nodes to be yielded.
-    NODES = {
-      Call,
-    }
-
-    # The nodes being visited, the outermost first
-    @visited_nodes = [] of Crystal::ASTNode
-
-    # Creates a new visitor, which passes the nodes of the *source*
+    # Creates a new visitor, which passes the calls within the *source*
     # to the `test(source, node, scope)` method of the *rule*.
     def self.new(rule : Rule::Base, source : Source)
-      new(source.ast) do |node, scope|
-        rule.test(source, node, scope)
+      new(source.ast) do |call, scope|
+        rule.test(source, call, scope)
       end
     end
 
-    # Creates a new visitor, which yields the nodes within the given *node*.
-    def initialize(node : Crystal::ASTNode, &@block : Crystal::ASTNode, Scope ->)
+    # Creates a new visitor, which yields the calls within the given *node*.
+    def initialize(node : Crystal::ASTNode, &@block : Crystal::Call, Scope ->)
       @current_scope = Scope.new(node) # top level scope
-      @current_scope.visited_nodes = @visited_nodes
 
       node.accept(self)
     end
 
     private def on_scope_enter(node)
       @current_scope = Scope.new(node, @current_scope)
-      @current_scope.visited_nodes = @visited_nodes
     end
 
     private def on_scope_end(node)
       # go up if this is not a top level scope
       if outer_scope = @current_scope.outer_scope
-        @current_scope.visited_nodes = nil
         @current_scope = outer_scope
       end
     end
 
     private def on_assign_end(target, node)
-      return unless target.is_a?(Crystal::Var)
+      return unless var = Util.assigned_var(target)
 
-      variable = declare_variable(target)
-      assignment = Assignment.new(node, variable, @current_scope)
+      variable =
+        @current_scope.find_variable(var.name) ||
+          @current_scope.add_variable(var)
 
-      variable.assignments << assignment if assignment.value?
+      variable.assign(node, @current_scope)
     end
 
     # :nodoc:
-    def visit_any(node)
-      {% begin %}
-        case node
-        when {{ NODES.map { |name| "Crystal::#{name.id}".id }.splat }}
-          @block.call(node, @current_scope)
-        end
-      {% end %}
-
-      @visited_nodes << node
+    def visit(node : Crystal::Call)
+      @block.call(node, @current_scope)
       true
     end
 
     # :nodoc:
-    def end_visit_any(node)
-      @visited_nodes.pop?
+    def visit(node : Crystal::Def)
+      node.name == "->" || visit_scope(node)
+    end
+
+    # :nodoc:
+    def visit(node : Crystal::ProcLiteral | Crystal::Block | Crystal::ClassDef | Crystal::ModuleDef)
+      visit_scope(node)
+    end
+
+    # :nodoc:
+    def visit(node : Crystal::Macro | Crystal::MacroExpression | Crystal::MacroIf | Crystal::MacroFor)
+      false
+    end
+
+    # :nodoc:
+    #
+    # NOTE: The variables get declared by their assignments (once the assigned
+    #       value is visited), and their references are not recorded.
+    def visit(node : Crystal::Var | Crystal::InstanceVar | Crystal::PointerOf)
+      true
     end
 
     # :nodoc:
@@ -97,94 +93,11 @@ module Ameba::AST
       super
     end
 
-    # :nodoc:
-    def visit(node : Crystal::Macro | Crystal::MacroExpression | Crystal::MacroIf | Crystal::MacroFor)
-      false
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::Def)
-      visit_scope(node, node.body)
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::ProcLiteral)
-      visit_scope(node, node.def.body)
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::Call)
-      node.obj.try(&.accept(self))
-      node.args.each do |arg|
-        # declares a field (or an argument) rather than a local variable,
-        # i.e. `getter foo : Int32 = 1`
-        arg = arg.value if arg.is_a?(Crystal::TypeDeclaration)
-        arg.try(&.accept(self))
-      end
-      node.named_args.try(&.each(&.accept(self)))
-      node.block_arg.try(&.accept(self))
-      node.block.try { |block| visit_scope(block, block.body) }
-      false
-    end
-
-    # :nodoc:
-    #
-    # Only the value is visited: it can't read the variable it's being
-    # assigned to, unless declared before, and the target is written to.
-    def visit(node : Crystal::Assign | Crystal::OpAssign)
-      node.value.accept(self)
-      false
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::MultiAssign)
-      node.values.each(&.accept(self))
-      false
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::TypeDeclaration)
-      if (var = node.var).is_a?(Crystal::Var)
-        declare_variable(var)
-      end
-
-      node.value.try(&.accept(self))
-      false
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::Rescue)
-      if name = node.name
-        declare_variable(Crystal::Var.new(name).at(node.name_location))
-      end
-      true
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::Out)
-      if (var = node.exp).is_a?(Crystal::Var)
-        declare_variable(var)
-      end
-      true
-    end
-
-    # :nodoc:
-    #
-    # Neither the references, nor the instance variables are recorded.
-    def visit(node : Crystal::Var | Crystal::InstanceVar | Crystal::PointerOf | Crystal::UninitializedVar)
-      true
-    end
-
-    private def visit_scope(node, body)
+    private def visit_scope(node)
       on_scope_enter(node)
-      body.accept(self)
+      node.accept_children(self)
       on_scope_end(node)
       false
-    end
-
-    private def declare_variable(node : Crystal::Var) : Variable
-      @current_scope.find_variable(node.name) ||
-        @current_scope.add_variable(node)
     end
   end
 end

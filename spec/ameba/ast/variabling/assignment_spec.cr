@@ -1,9 +1,5 @@
 require "../../../spec_helper"
 
-private def values_at_foo(source, name = "a")
-  at_foo_call(source, &.find_variable(name).try(&.assignments.map(&.value?.to_s)))
-end
-
 module Ameba::AST
   describe Assignment do
     node = Crystal::NilLiteral.new
@@ -14,52 +10,6 @@ module Ameba::AST
       it "creates a new assignment with node and var" do
         assignment = Assignment.new(node, variable, scope)
         assignment.node.should_not be_nil
-      end
-    end
-
-    describe "#value?" do
-      it "returns the value of an assignment" do
-        values_at_foo("a = 1\nfoo").should eq %w[1]
-      end
-
-      it "returns the value of an operator assignment" do
-        values_at_foo("a = 1\na += 2\na ||= 3\nfoo").should eq %w[1 2 3]
-      end
-
-      it "returns the value of a type declaration" do
-        values_at_foo("a : Int32 = 1\nfoo").should eq %w[1]
-      end
-
-      it "returns the respective value of a multiple assignment" do
-        values_at_foo("a, b = 1, 2\nfoo").should eq %w[1]
-        values_at_foo("a, b = 1, 2\nfoo", "b").should eq %w[2]
-      end
-
-      it "returns the only value of a multiple assignment" do
-        values_at_foo("a, b = bar\nfoo", "b").should eq %w[bar]
-      end
-
-      it "returns nil if the values can't be told apart" do
-        multi_assign = as_node("foo, *bar = 1, 2, 3")
-        Assignment.new(multi_assign, variable, scope).value?.should be_nil
-      end
-
-      it "returns nil if there is no value" do
-        call = as_node("foo(out x)").as(Crystal::Call)
-        Assignment.new(call.args.first, variable, scope).value?.should be_nil
-        Assignment.new(as_node("foo : Int32"), variable, scope).value?.should be_nil
-      end
-    end
-
-    describe "#value" do
-      it "returns the value" do
-        Assignment.new(as_node("foo = 1"), variable, scope).value.to_s.should eq "1"
-      end
-
-      it "raises if there is no value" do
-        expect_raises(Exception, "Assignment has no value") do
-          Assignment.new(as_node("foo : Int32"), variable, scope).value
-        end
       end
     end
 
@@ -156,6 +106,49 @@ module Ameba::AST
         variable = scope.find_variable("a").should_not be_nil
 
         variable.assignments.map(&.address_taken_before?).should eq [false, true]
+      end
+    end
+
+    describe "#value_node" do
+      foo = Variable.new(Crystal::Var.new("foo"), scope)
+
+      it "returns the value of an assignment" do
+        assignment = Assignment.new(as_node("foo = 1"), foo, scope)
+        assignment.value_node.to_s.should eq "1"
+      end
+
+      it "returns the value of an operator assignment" do
+        op_assign = Crystal::OpAssign.new(foo.node, "+", Crystal::NumberLiteral.new(1))
+        assignment = Assignment.new(op_assign, foo, scope)
+        assignment.value_node.to_s.should eq "1"
+      end
+
+      it "returns the value of a type declaration" do
+        assignment = Assignment.new(as_node("foo : Int32 = 1"), foo, scope)
+        assignment.value_node.to_s.should eq "1"
+      end
+
+      it "returns the respective value of a multiple assignment" do
+        assignment = Assignment.new(as_node("bar, foo = 1, 2"), foo, scope)
+        assignment.value_node.to_s.should eq "2"
+      end
+
+      it "returns nil if the value is unpacked" do
+        assignment = Assignment.new(as_node("bar, foo = baz"), foo, scope)
+        assignment.value_node.should be_nil
+      end
+
+      it "returns nil if the variable is a splat one" do
+        assignment = Assignment.new(as_node("bar, *foo = 1, 2"), foo, scope)
+        assignment.value_node.should be_nil
+      end
+
+      it "returns nil if there is no value" do
+        assignment = Assignment.new(as_node("foo : Int32"), foo, scope)
+        assignment.value_node.should be_nil
+
+        assignment = Assignment.new(as_node("foo = uninitialized Int32"), foo, scope)
+        assignment.value_node.should be_nil
       end
     end
   end

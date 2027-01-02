@@ -1,20 +1,14 @@
 module Ameba::AST
-  # The constants assigned and the aliases declared within a node,
-  # kept by their full names.
+  # The constants assigned and the aliases declared within a node.
   #
   # ```
   # constants = AST::ConstantTable.new(source.ast)
   # constants.resolve(path)            # => value of the constant
   # constants.named?(path, "Foo::Bar") # => true if the path stands for `Foo::Bar`
   # ```
-  class ConstantTable < Crystal::Visitor
-    # Number of aliases followed, one after another, for a single path.
+  class ConstantTable
+    # Maximum number of aliases followed, one after another, for a single path.
     MAX_ALIASES = 8
-
-    @values = {} of String => Crystal::ASTNode
-    @namespace = [] of String
-    @collected = false
-    @aliased = false
 
     # Creates a new table of the constants found within the given *node*.
     # They're collected on the first use.
@@ -34,71 +28,35 @@ module Ameba::AST
       lookup(node.names, node.global?) || node
     end
 
-    # Returns `true` if the *node* is a path with the given *name*,
+    # Returns `true` if the *node* is a path with one of the given *names*,
     # either written in full or through the aliases.
     #
     # ```
     # # alias Client = HTTP::Client
     # constants.named?(path, "HTTP::Client") # => true for `Client` and `HTTP::Client`
     # ```
-    def named?(node : Crystal::ASTNode?, name : String) : Bool
+    def named?(node : Crystal::ASTNode?, *names : String) : Bool
       return false unless node.is_a?(Crystal::Path)
 
-      joined?(node.names, name) || joined?(unaliased(node), name)
+      Util.path_named?(node, *names) ||
+        (aliased? && unaliased(node).join("::").in?(names))
     end
 
-    # :nodoc:
-    def visit(node : Crystal::ClassDef | Crystal::ModuleDef)
-      @namespace.concat(node.name.names)
-      true
+    # The values of the constants and the aliases, by their full names.
+    private getter values : Hash(String, Crystal::ASTNode) do
+      Collector.new(@node).values
     end
 
-    # :nodoc:
-    def end_visit(node : Crystal::ClassDef | Crystal::ModuleDef)
-      @namespace.pop(node.name.names.size)
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::Assign)
-      if (target = node.target).is_a?(Crystal::Path)
-        store(target, node.value)
-      end
-      true
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::Alias)
-      store(node.name, node.value)
-      true
-    end
-
-    # :nodoc:
-    def visit(node : Crystal::ASTNode)
-      true
-    end
-
-    private def store(path : Crystal::Path, value : Crystal::ASTNode) : Nil
-      names = path.global? ? path.names : @namespace + path.names
-
-      @values[names.join("::")] = value
-      @aliased = true if value.is_a?(Crystal::Path)
-    end
-
-    private def values : Hash(String, Crystal::ASTNode)
-      unless @collected
-        @collected = true
-        @node.accept(self)
-      end
-      @values
+    # Whether any of the constants stands for another path.
+    private getter? aliased : Bool do
+      values.each_value.any?(Crystal::Path)
     end
 
     # Returns the names of the *path* with the aliases replaced
     # by what they stand for.
     private def unaliased(path : Crystal::Path) : Array(String)
-      names = path.names
-      return names if values.empty? || !@aliased
+      names, global = path.names, path.global?
 
-      global = path.global?
       MAX_ALIASES.times do
         names, global = unalias(names, global) || break
       end
@@ -116,9 +74,10 @@ module Ameba::AST
       end
     end
 
-    # A path that isn't global can leave out the namespace of the constant.
+    # Returns the value of the constant with the given *names*. Unless
+    # *global*, they can leave out the namespace of the constant, as long
+    # as there is a single such constant.
     private def lookup(names : Array(String), global : Bool) : Crystal::ASTNode?
-      values = self.values
       return if values.empty?
 
       name = names.join("::")
@@ -126,14 +85,63 @@ module Ameba::AST
 
       suffix = "::#{name}"
       found = nil
-      values.each { |key, value| found = value if key.ends_with?(suffix) }
+
+      values.each do |full_name, value|
+        next unless full_name.ends_with?(suffix)
+        return if found
+
+        found = value
+      end
       found
     end
 
-    # Compares the sizes first, since they differ for most of the names.
-    private def joined?(names : Array(String), name : String) : Bool
-      names.sum(&.bytesize) + 2 * (names.size - 1) == name.bytesize &&
-        names.join("::") == name
+    private class Collector < Crystal::Visitor
+      getter values = {} of String => Crystal::ASTNode
+
+      @namespace = [] of String
+
+      def initialize(node : Crystal::ASTNode)
+        node.accept(self)
+      end
+
+      def visit(node : Crystal::ClassDef | Crystal::ModuleDef)
+        namespace = @namespace
+
+        @namespace = qualify(node.name)
+        node.body.accept(self)
+        @namespace = namespace
+
+        false
+      end
+
+      def visit(node : Crystal::Assign)
+        if (target = node.target).is_a?(Crystal::Path)
+          store(target, node.value)
+        end
+        false
+      end
+
+      def visit(node : Crystal::Alias)
+        store(node.name, node.value)
+        false
+      end
+
+      # Constants can't be assigned within a method.
+      def visit(node : Crystal::Def | Crystal::Macro)
+        false
+      end
+
+      def visit(node : Crystal::ASTNode)
+        true
+      end
+
+      private def store(path, value)
+        @values[qualify(path).join("::")] = value
+      end
+
+      private def qualify(path : Crystal::Path) : Array(String)
+        path.global? ? path.names : @namespace + path.names
+      end
     end
   end
 end

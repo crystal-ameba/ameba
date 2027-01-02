@@ -130,7 +130,7 @@ module Ameba
     getter ast : Crystal::ASTNode { parse(code) }
 
     # Constants and aliases defined in the code.
-    # Shared by the rules, so that they get collected only once.
+    # They're collected only once, on the first use.
     getter constants : AST::ConstantTable { AST::ConstantTable.new(ast) }
 
     private def parse(code) : Crystal::ASTNode

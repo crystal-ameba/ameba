@@ -45,11 +45,6 @@ module Ameba::AST
     # The actual AST node that represents a current scope.
     getter node : Crystal::ASTNode
 
-    # The nodes being visited by the `ScopedNodeVisitor`, shared by its scopes,
-    # and the index of the first one located within this scope.
-    @visited_nodes : Array(Crystal::ASTNode)?
-    @first_visited_node = 0
-
     delegate location, end_location, to_s,
       to: @node
 
@@ -90,31 +85,6 @@ module Ameba::AST
     end
 
     private def each_argument_node(node : Crystal::ASTNode, &)
-    end
-
-    # Returns the nodes around the one being visited by the `ScopedNodeVisitor`
-    # within this scope (including its inner scopes), the outermost first.
-    #
-    # ```
-    # if foo
-    #   bar do
-    #     baz = qux # `[If, Call, Assign]` for the outer scope, `[Assign]` for the block
-    #   end
-    # end
-    # ```
-    #
-    # NOTE: It's empty once the scope has been visited.
-    def enclosing_nodes : Array(Crystal::ASTNode)
-      @visited_nodes.try(&.[@first_visited_node..]?) || [] of Crystal::ASTNode
-    end
-
-    # :nodoc:
-    #
-    # Sets the *nodes* being visited: the ones added
-    # from now on are located within this scope.
-    def visited_nodes=(nodes : Array(Crystal::ASTNode)?)
-      @visited_nodes = nodes
-      @first_visited_node = nodes.try(&.size) || 0
     end
 
     # Creates a new variable in the current scope.
