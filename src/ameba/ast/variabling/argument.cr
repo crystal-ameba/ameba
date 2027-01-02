@@ -12,7 +12,7 @@ module Ameba::AST
   #   ->(x : Int32) { }
   # end
   # ```
-  class Argument
+  struct Argument
     # The actual node.
     getter node : Crystal::Var | Crystal::Arg
 

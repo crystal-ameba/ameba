@@ -3,10 +3,10 @@ module Ameba::AST
   # Holds the var node and variable assignments.
   class Variable
     # List of the assignments of this variable.
-    getter assignments = [] of Assignment
+    getter assignments : Array(Assignment) { [] of Assignment }
 
     # List of the references of this variable.
-    getter references = [] of Reference
+    getter references : Array(Reference) { [] of Reference }
 
     # The actual var node.
     getter node : Crystal::Var
