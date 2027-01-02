@@ -37,7 +37,16 @@ module Ameba::AST
     # aren't followed anymore
     @scan_budget = MAX_SCANNED_BYTES
 
+    # Regex the code of the macro literals is matched against
+    private getter! regex : Regex
+
     def initialize(node, @regex : Regex)
+      node.accept(self)
+    end
+
+    # Leaves the regex up to the subclass, which has to override `#regex`
+    # (i.e. to build it on the first read).
+    protected def initialize(node)
       node.accept(self)
     end
 
@@ -73,7 +82,7 @@ module Ameba::AST
 
     private def scan(code : String) : Nil
       @scan_budget -= (code.bytesize + SCAN_OVERHEAD_BYTES) * @scanners.size unless exhausted?
-      return if @matches ||= (@overflown || exhausted?) && code.matches?(@regex)
+      return if @matches ||= (@overflown || exhausted?) && code.matches?(regex)
       return if exhausted?
 
       # Only a `/` might be ambiguous
@@ -84,18 +93,18 @@ module Ameba::AST
       @scanners.each do |scanner|
         flipped = scanner.flipped
         scanners << scanner
-        return if @matches ||= scanner.scan(code).matches?(@regex)
+        return if @matches ||= scanner.scan(code).matches?(regex)
 
         # Follows the other reading of the ambiguous `/`
         next unless scanner.ambiguous?
         scanners << flipped
-        return if @matches ||= flipped.scan(code).matches?(@regex)
+        return if @matches ||= flipped.scan(code).matches?(regex)
       end
       self.scanners = scanners
     end
 
     private def scan_unambiguous(code : String) : Nil
-      @matches ||= @scanners.any?(&.scan(code).matches?(@regex))
+      @matches ||= @scanners.any?(&.scan(code).matches?(regex))
       self.scanners = @scanners
     end
 
