@@ -205,7 +205,7 @@ Generate new file by running `ameba --gen-config`.
 
 In this example we define default globs and exclude `lib` and `src/compiler` folders:
 
-``` yaml
+```yaml
 Globs:
   - "**/*.cr"
   - "**/*.ecr"
@@ -217,7 +217,7 @@ Excluded:
 
 **Specific sources can be excluded at rule level**:
 
-``` yaml
+```yaml
 Style/RedundantBegin:
   Excluded:
     - src/server/processor.cr
@@ -238,7 +238,7 @@ $ ameba --except Style,Lint  # runs all rules except rules in Style and Lint gro
 
 Or through the configuration file:
 
-``` yaml
+```yaml
 Style/RedundantBegin:
   Enabled: false
 ```
