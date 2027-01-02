@@ -69,6 +69,22 @@ module Ameba
       end
     end
 
+    describe "#constants" do
+      it "returns the constants of the code" do
+        source = Source.new("FOO = 1")
+        source.constants.resolve(as_node("FOO")).to_s.should eq "1"
+        source.constants.should be source.constants
+      end
+
+      it "drops the constants once the code changes" do
+        source = Source.new("FOO = 1")
+        source.constants
+
+        source.revert_to("FOO = 2")
+        source.constants.resolve(as_node("FOO")).to_s.should eq "2"
+      end
+    end
+
     describe "#lines" do
       it "splits the code by new line characters" do
         Source.new("a\nb\r\n\n").lines.should eq ["a", "b", "", ""]
