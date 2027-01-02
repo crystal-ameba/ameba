@@ -1311,7 +1311,7 @@ This is where the local variables belong to.</p>
   </h2>
   
     
-      <a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L6" target="_blank">
+      <a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L6" target="_blank">
         ameba/ast/scope.cr
       </a>
     
@@ -1415,7 +1415,7 @@ This is where the local variables belong to.</p>
       </li>
     
       <li class="entry-summary">
-        <a href="#arguments%3AArray%28Ameba%3A%3AAST%3A%3AArgument%29-instance-method" class="signature"><strong>#arguments</strong> : Array(Ameba::AST::Argument)</a>
+        <a href="#arguments%3AArray%28Argument%29-instance-method" class="signature"><strong>#arguments</strong> : Array(Argument)</a>
         
           <div class="summary"><p>Link to the arguments in current scope</p></div>
         
@@ -1537,14 +1537,14 @@ This is where the local variables belong to.</p>
       </li>
     
       <li class="entry-summary">
-        <a href="#inner_scopes%3AArray%28Ameba%3A%3AAST%3A%3AScope%29-instance-method" class="signature"><strong>#inner_scopes</strong> : Array(Ameba::AST::Scope)</a>
+        <a href="#inner_scopes%3AArray%28Scope%29-instance-method" class="signature"><strong>#inner_scopes</strong> : Array(Scope)</a>
         
           <div class="summary"><p>List of inner scopes</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#ivariables%3AArray%28Ameba%3A%3AAST%3A%3AInstanceVariable%29-instance-method" class="signature"><strong>#ivariables</strong> : Array(Ameba::AST::InstanceVariable)</a>
+        <a href="#ivariables%3AArray%28InstanceVariable%29-instance-method" class="signature"><strong>#ivariables</strong> : Array(InstanceVariable)</a>
         
           <div class="summary"><p>Link to the instance variables used in current scope</p></div>
         
@@ -1596,7 +1596,7 @@ This is where the local variables belong to.</p>
       </li>
     
       <li class="entry-summary">
-        <a href="#references%3AArray%28Ameba%3A%3AAST%3A%3AReference%29-instance-method" class="signature"><strong>#references</strong> : Array(Ameba::AST::Reference)</a>
+        <a href="#references%3AArray%28Reference%29-instance-method" class="signature"><strong>#references</strong> : Array(Reference)</a>
         
           <div class="summary"><p>Link to all variable references in current scope</p></div>
         
@@ -1634,7 +1634,7 @@ This is where the local variables belong to.</p>
       </li>
     
       <li class="entry-summary">
-        <a href="#type_dec_variables%3AArray%28Ameba%3A%3AAST%3A%3ATypeDecVariable%29-instance-method" class="signature"><strong>#type_dec_variables</strong> : Array(Ameba::AST::TypeDecVariable)</a>
+        <a href="#type_dec_variables%3AArray%28TypeDecVariable%29-instance-method" class="signature"><strong>#type_dec_variables</strong> : Array(TypeDecVariable)</a>
         
           <div class="summary"><p>Link to the type declaration variables used in current scope</p></div>
         
@@ -1648,7 +1648,7 @@ This is where the local variables belong to.</p>
       </li>
     
       <li class="entry-summary">
-        <a href="#variables%3AArray%28Ameba%3A%3AAST%3A%3AVariable%29-instance-method" class="signature"><strong>#variables</strong> : Array(Ameba::AST::Variable)</a>
+        <a href="#variables%3AArray%28Variable%29-instance-method" class="signature"><strong>#variables</strong> : Array(Variable)</a>
         
           <div class="summary"><p>Link to local variables</p></div>
         
@@ -1975,7 +1975,7 @@ This is where the local variables belong to.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L49" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L58" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2037,7 +2037,7 @@ scope.add_argument(arg_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L132" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L156" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2060,7 +2060,7 @@ scope.add_ivariable(ivar_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L147" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L168" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2085,7 +2085,7 @@ scope.add_out_variable(out_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L113" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L124" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2110,7 +2110,7 @@ scope.add_rescue_variable(rescue_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L99" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L110" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2133,7 +2133,7 @@ scope.add_type_dec_variable(node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L159" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L180" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2156,7 +2156,7 @@ scope.add_variable(var_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L85" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L96" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2177,28 +2177,30 @@ scope.add_variable(var_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L338" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L359" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="arguments:Array(Ameba::AST::Argument)-instance-method">
+    <div class="entry-detail" id="arguments:Array(Argument)-instance-method">
       <div class="signature">
         
-        def <strong>arguments</strong> : Array(<a href="../../Ameba/AST/Argument.html">Ameba::AST::Argument</a>)
+        def <strong>arguments</strong> : Array(<a href="../../Ameba/AST/Argument.html">Argument</a>)
 
-        <a class="method-permalink" href="#arguments%3AArray%28Ameba%3A%3AAST%3A%3AArgument%29-instance-method">#</a>
+        <a class="method-permalink" href="#arguments%3AArray%28Argument%29-instance-method">#</a>
       </div>
       
         <div class="doc">
           
           <p>Link to the arguments in current scope</p>
+<p><span class="flag purple">NOTE</span>  Built on the first read, pairing each argument with its variable
+by position: the constructor registers those first in <code><a href="../../Ameba/AST/Scope.html#variables%3AArray%28Variable%29-instance-method">#variables</a></code>.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L22" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L25" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2221,7 +2223,7 @@ scope.assign_variable(var_name, assign_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L182" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L203" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2242,7 +2244,7 @@ scope.assign_variable(var_name, assign_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L244" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L265" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2263,7 +2265,7 @@ scope.assign_variable(var_name, assign_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L250" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L271" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2285,7 +2287,7 @@ scope.assign_variable(var_name, assign_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L219" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L240" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2306,7 +2308,7 @@ scope.assign_variable(var_name, assign_node)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L298" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L319" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2330,7 +2332,7 @@ introduced.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L193" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L214" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2351,7 +2353,7 @@ introduced.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L298" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L319" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2373,7 +2375,7 @@ the enclosing method or type definition.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L327" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L348" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2389,7 +2391,7 @@ the enclosing method or type definition.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L48" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2405,7 +2407,7 @@ the enclosing method or type definition.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L48" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2426,7 +2428,7 @@ the enclosing method or type definition.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L298" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L319" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2448,7 +2450,7 @@ the same Crystal node as <code>@node</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L344" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L365" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2471,7 +2473,7 @@ scope.find_variable(<span class="s">&quot;foo&quot;</span>)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L171" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L192" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2492,7 +2494,7 @@ scope.find_variable(<span class="s">&quot;foo&quot;</span>)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L298" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L319" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2536,7 +2538,7 @@ scope.find_variable(<span class="s">&quot;foo&quot;</span>)</code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L236" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L257" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2560,17 +2562,17 @@ value (i.e. <code>@foo = bar</code> within a type definition).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L317" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L338" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="inner_scopes:Array(Ameba::AST::Scope)-instance-method">
+    <div class="entry-detail" id="inner_scopes:Array(Scope)-instance-method">
       <div class="signature">
         
-        def <strong>inner_scopes</strong> : Array(<a href="../../Ameba/AST/Scope.html">Ameba::AST::Scope</a>)
+        def <strong>inner_scopes</strong> : Array(<a href="../../Ameba/AST/Scope.html">Scope</a>)
 
-        <a class="method-permalink" href="#inner_scopes%3AArray%28Ameba%3A%3AAST%3A%3AScope%29-instance-method">#</a>
+        <a class="method-permalink" href="#inner_scopes%3AArray%28Scope%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2581,17 +2583,17 @@ value (i.e. <code>@foo = bar</code> within a type definition).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L34" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L43" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="ivariables:Array(Ameba::AST::InstanceVariable)-instance-method">
+    <div class="entry-detail" id="ivariables:Array(InstanceVariable)-instance-method">
       <div class="signature">
         
-        def <strong>ivariables</strong> : Array(<a href="../../Ameba/AST/InstanceVariable.html">Ameba::AST::InstanceVariable</a>)
+        def <strong>ivariables</strong> : Array(<a href="../../Ameba/AST/InstanceVariable.html">InstanceVariable</a>)
 
-        <a class="method-permalink" href="#ivariables%3AArray%28Ameba%3A%3AAST%3A%3AInstanceVariable%29-instance-method">#</a>
+        <a class="method-permalink" href="#ivariables%3AArray%28InstanceVariable%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2602,7 +2604,7 @@ value (i.e. <code>@foo = bar</code> within a type definition).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L34" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2623,7 +2625,7 @@ value (i.e. <code>@foo = bar</code> within a type definition).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L298" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L319" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2639,7 +2641,7 @@ value (i.e. <code>@foo = bar</code> within a type definition).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L48" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2655,7 +2657,7 @@ value (i.e. <code>@foo = bar</code> within a type definition).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L48" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2676,7 +2678,7 @@ value (i.e. <code>@foo = bar</code> within a type definition).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L298" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L319" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2698,7 +2700,7 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L278" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L299" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2719,7 +2721,7 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L37" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L46" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2740,17 +2742,17 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L31" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L40" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="references:Array(Ameba::AST::Reference)-instance-method">
+    <div class="entry-detail" id="references:Array(Reference)-instance-method">
       <div class="signature">
         
-        def <strong>references</strong> : Array(<a href="../../Ameba/AST/Reference.html">Ameba::AST::Reference</a>)
+        def <strong>references</strong> : Array(<a href="../../Ameba/AST/Reference.html">Reference</a>)
 
-        <a class="method-permalink" href="#references%3AArray%28Ameba%3A%3AAST%3A%3AReference%29-instance-method">#</a>
+        <a class="method-permalink" href="#references%3AArray%28Reference%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2761,7 +2763,7 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L19" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L19" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2783,7 +2785,7 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L269" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L290" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2807,7 +2809,7 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L231" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L252" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2823,7 +2825,7 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L48" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2839,7 +2841,7 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L48" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2860,17 +2862,17 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L309" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L330" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="type_dec_variables:Array(Ameba::AST::TypeDecVariable)-instance-method">
+    <div class="entry-detail" id="type_dec_variables:Array(TypeDecVariable)-instance-method">
       <div class="signature">
         
-        def <strong>type_dec_variables</strong> : Array(<a href="../../Ameba/AST/TypeDecVariable.html">Ameba::AST::TypeDecVariable</a>)
+        def <strong>type_dec_variables</strong> : Array(<a href="../../Ameba/AST/TypeDecVariable.html">TypeDecVariable</a>)
 
-        <a class="method-permalink" href="#type_dec_variables%3AArray%28Ameba%3A%3AAST%3A%3ATypeDecVariable%29-instance-method">#</a>
+        <a class="method-permalink" href="#type_dec_variables%3AArray%28TypeDecVariable%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2881,7 +2883,7 @@ the given <em>scope</em>, <code>false</code> otherwise.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L28" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L37" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2903,17 +2905,17 @@ type definition, for example a class.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L257" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L278" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="variables:Array(Ameba::AST::Variable)-instance-method">
+    <div class="entry-detail" id="variables:Array(Variable)-instance-method">
       <div class="signature">
         
-        def <strong>variables</strong> : Array(<a href="../../Ameba/AST/Variable.html">Ameba::AST::Variable</a>)
+        def <strong>variables</strong> : Array(<a href="../../Ameba/AST/Variable.html">Variable</a>)
 
-        <a class="method-permalink" href="#variables%3AArray%28Ameba%3A%3AAST%3A%3AVariable%29-instance-method">#</a>
+        <a class="method-permalink" href="#variables%3AArray%28Variable%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2924,7 +2926,7 @@ type definition, for example a class.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L16" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L16" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2945,7 +2947,7 @@ type definition, for example a class.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L294" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L315" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2966,7 +2968,7 @@ type definition, for example a class.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L13" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L13" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2987,7 +2989,7 @@ type definition, for example a class.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L10" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L10" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -3009,7 +3011,7 @@ type definition, for example a class.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/crystal-ameba/ameba/blob/a5472e4/src/ameba/ast/scope.cr#L289" target="_blank">View source</a>]
+          [<a href="https://github.com/crystal-ameba/ameba/blob/47ca794/src/ameba/ast/scope.cr#L310" target="_blank">View source</a>]
         
       </div>
     </div>
